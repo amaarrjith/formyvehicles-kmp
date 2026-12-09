@@ -104,9 +104,10 @@ fun AppGuestPlaceholder(
             // Header Title with passed title
             Text(
                 text = "Log in to view $title",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1E293B),
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 28.sp,
+                color = Color(0xFF1A232C),
                 textAlign = TextAlign.Center
             )
 
@@ -115,10 +116,11 @@ fun AppGuestPlaceholder(
             // Dynamic Description text incorporating the title
             Text(
                 text = "You are currently browsing in Guest Mode. Please log in or create an account to access $title and manage your vehicle services.",
-                fontSize = 15.sp,
-                color = Color(0xFF64748B),
+                fontSize = 14.sp,
+                letterSpacing = 0.28.sp,
+                color = Color(0xFF607181),
                 textAlign = TextAlign.Center,
-                lineHeight = 22.sp
+                lineHeight = 20.sp
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -128,16 +130,18 @@ fun AppGuestPlaceholder(
                 onClick = onLoginClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(27.dp),
+                    .height(50.dp),
+                shape = RoundedCornerShape(30.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6366F1),
+                    containerColor = Color(0xFF682BF7),
                     contentColor = Color.White
                 )
             ) {
                 Text(
                     text = "Log In / Sign Up",
                     fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    letterSpacing = 0.32.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }

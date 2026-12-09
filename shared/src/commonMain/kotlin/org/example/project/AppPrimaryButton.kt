@@ -29,7 +29,7 @@ fun AppPrimaryButton(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(54.dp),
+            .height(50.dp),
         contentAlignment = Alignment.Center
     ) {
         if (isLoading) {
@@ -37,15 +37,15 @@ fun AppPrimaryButton(
             // Circular loading button
             Box(
                 modifier = Modifier
-                    .size(54.dp)
+                    .size(50.dp)
                     .background(
-                        color = Color(0xFF6338F6),
+                        color = Color(0xFF682BF7),
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                     strokeWidth = 3.dp,
                     color = Color.White
                 )
@@ -57,19 +57,21 @@ fun AppPrimaryButton(
                 onClick = onClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp),
+                    .height(50.dp),
                 enabled = enabled,
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(30.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6338F6),
-                    disabledContainerColor = Color(0xFF6338F6)
+                    containerColor = Color(0xFF682BF7),
+                    disabledContainerColor = Color(0xFF682BF7)
                 )
             ) {
                 Text(
                     text = title,
                     color = Color.White,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    lineHeight = 24.sp,
+                    letterSpacing = 0.32.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }

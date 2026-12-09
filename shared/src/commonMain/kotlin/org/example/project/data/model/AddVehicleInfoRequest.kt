@@ -11,7 +11,9 @@ data class AddVehicleInfoRequest(
     @SerialName("type_id")
     val typeId: Int,
     val date: String, // dd-MM-yyyy
-    val cycle: Int // 1: One Time, 2: Every Week, 3: Every Month, 4: Every Year
+    val cycle: Int,
+    val status: Int
+// 1: One Time, 2: Every Week, 3: Every Month, 4: Every Year
 )
 
 @Serializable

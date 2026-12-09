@@ -1,13 +1,19 @@
 package org.example.project
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -15,8 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -25,7 +35,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
@@ -54,6 +63,7 @@ fun AppTextField(
     trailingIcon: @Composable (() -> Unit)? = null
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Label with an optional red asterisk indicating a mandatory field
@@ -68,57 +78,88 @@ fun AppTextField(
 
         Text(
             text = labelText,
-            fontSize = 14.sp,
-            letterSpacing = 0.01.em,
+            fontSize = 13.sp,
+            letterSpacing = 0.26.sp,
             fontWeight = FontWeight.Medium,
-            color = Color(0xFF1E293B) // Dark slate color from Figma
+            color = Color(0xFF1A232C)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = if (placeholder.isNotEmpty()) {
-                { Text(text = placeholder, color = Color(0xFF94A3B8), fontSize = 15.sp) }
-            } else {
-                null
-            },
-            singleLine = true,
-            readOnly = readOnly,
-            visualTransformation = if (isSecure && !passwordVisible) {
-                PasswordVisualTransformation()
-            } else {
-                VisualTransformation.None
-            },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = keyboardType ?: KeyboardType.Text
-            ),
-            trailingIcon = trailingIcon ?: (if (isSecure) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White)
+                .border(
+                    border = BorderStroke(
+                        width = if (isFocused) 1.5.dp else 1.dp,
+                        color = if (isFocused) Color(0xFF682BF7) else Color(0xFFC5C6CC)
+                    ),
+                    shape = RoundedCornerShape(10.dp)
+                )
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (value.isEmpty() && placeholder.isNotEmpty()) {
+                    Text(
+                        text = placeholder,
+                        color = Color(0xFF1A232C).copy(alpha = 0.4f),
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        letterSpacing = 0.42.sp,
+                        fontWeight = FontWeight.Normal,
+                        maxLines = 1
+                    )
+                }
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { isFocused = it.isFocused },
+                    textStyle = LocalTextStyle.current.copy(
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        letterSpacing = 0.42.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF1A232C)
+                    ),
+                    singleLine = true,
+                    readOnly = readOnly,
+                    visualTransformation = if (isSecure && !passwordVisible) {
+                        PasswordVisualTransformation()
+                    } else {
+                        VisualTransformation.None
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = keyboardType ?: KeyboardType.Text
+                    ),
+                    cursorBrush = SolidColor(Color(0xFF682BF7))
+                )
+            }
+
+            val resolvedTrailingIcon = trailingIcon ?: (if (isSecure) {
                 {
                     TextButton(onClick = { passwordVisible = !passwordVisible }) {
                         Text(
                             text = if (passwordVisible) "Hide" else "Show",
-                            color = Color(0xFF6366F1), // Elegant Indigo color
+                            color = Color(0xFF682BF7),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
-            } else null),
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF6366F1),     // Indigo focus border
-                unfocusedBorderColor = Color(0xFFE2E8F0),   // Light grey border from Figma
-                disabledBorderColor = Color(0xFFE2E8F0),
-                errorBorderColor = Color(0xFFEF4444),
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                focusedTextColor = Color(0xFF1E293B),
-                unfocusedTextColor = Color(0xFF1E293B),
-                cursorColor = Color(0xFF6366F1)
-            )
-        )
+            } else null)
+
+            if (resolvedTrailingIcon != null) {
+                resolvedTrailingIcon()
+            }
+        }
     }
 }

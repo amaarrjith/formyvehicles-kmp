@@ -1,4 +1,6 @@
 package org.example.project.data.repository
+import org.example.project.UpdateVehicleInfoStatusRequest
+import org.example.project.UpdateVehicleInfoStatusResponse
 import org.example.project.VehicleStatus
 import org.example.project.VehicleStatusRequest
 import org.example.project.VehicleStatusResponse
@@ -47,7 +49,8 @@ class VehicleRepositoryImpl(
         vehicleId: Int,
         typeId: Int,
         date: String,
-        cycle: Int
+        cycle: Int,
+        status: Int
     ): NetworkResult<AddVehicleInfoResponse> {
         return vehicleApiService.addVehicleInfo(
             request = AddVehicleInfoRequest(
@@ -55,12 +58,13 @@ class VehicleRepositoryImpl(
                 vehicleId,
                 typeId,
                 date,
-                cycle
+                cycle,
+                status
             )
         )
     }
 
-    override suspend fun getVehicleInfoTypes(): NetworkResult<VehicleInfoTypesResponse> {
+    override suspend fun getVehicleInfoTypes(): NetworkResult<List<VehicleInfoTypeModel>> {
         return vehicleApiService.getVehicleInfoTypes()
     }
 
@@ -70,5 +74,13 @@ class VehicleRepositoryImpl(
                 registrationNumber
             )
         )
+    }
+
+    override suspend fun getVehicleStatusDetails(id: Int): NetworkResult<VehicleStatus> {
+        return vehicleApiService.getVehicleStatusDetails(id)
+    }
+
+    override suspend fun updateVehicleInfoStatus(id: Int): NetworkResult<UpdateVehicleInfoStatusResponse> {
+        return vehicleApiService.updateVehicleInfoStatus(UpdateVehicleInfoStatusRequest(id))
     }
 }

@@ -24,13 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,8 +46,10 @@ import formyvehiclesai.shared.generated.resources.hc_2
 import formyvehiclesai.shared.generated.resources.hc_3
 import formyvehiclesai.shared.generated.resources.hc_4
 import formyvehiclesai.shared.generated.resources.hc_5
-import formyvehiclesai.shared.generated.resources.ic_filter
+import formyvehiclesai.shared.generated.resources.ic_filter_figma
 import formyvehiclesai.shared.generated.resources.ic_location
+import formyvehiclesai.shared.generated.resources.ic_notification_bell
+import formyvehiclesai.shared.generated.resources.ic_profile_user
 import formyvehiclesai.shared.generated.resources.oth_1
 import formyvehiclesai.shared.generated.resources.oth_2
 import formyvehiclesai.shared.generated.resources.oth_3
@@ -80,80 +78,186 @@ import org.koin.compose.getKoin
 fun OthersScreen(
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    userName: String = "",
+    onProfileClick: () -> Unit = {},
+    onNotificationClick: () -> Unit = {},
     viewModel: OthersViewModel = org.koin.compose.koinInject()
 ) {
     val address = viewModel.userAddress
     val isLoading = viewModel.isLoading
     var searchText by remember { mutableStateOf("") }
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFFFAFBFC))
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppSearchField(
-                modifier = Modifier.weight(1f),
-                value = searchText,
-                onValueChange = { searchText = it },
-                title = null,
-                placeholder = "Search services, hotels etc...",
-                isSecure = false,
-                isMandatory = false
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White)
-                    .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(12.dp))
-                    .clickable { },
-                contentAlignment = Alignment.Center
+            // Shadowed white top header matching Figma (152:1027)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.White,
+                shadowElevation = 4.dp
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.ic_filter),
-                    contentDescription = "Filter",
-                    modifier = Modifier.size(22.dp)
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Others",
+                            fontSize = 15.sp,
+                            letterSpacing = 0.3.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF1A232C)
+                        )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            // Bell icon with purple dot
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clickable { onNotificationClick() },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .background(Color(0xFFF3F5F3), CircleShape)
+                                        .border(0.8.dp, Color(0xFFE2E8F0), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(Res.drawable.ic_notification_bell),
+                                        contentDescription = "Notifications",
+                                        colorFilter = ColorFilter.tint(Color(0xFF1A232C)),
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(10.dp)
+                                        .background(Color(0xFF682BF7), CircleShape)
+                                )
+                            }
+
+                            // Profile Avatar Circle
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .background(Color(0xFFEEF2F6), CircleShape)
+                                    .border(0.8.dp, Color(0xFFD0DAED), CircleShape)
+                                    .clickable { onProfileClick() },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (userName.isNotBlank()) {
+                                    val initials = remember(userName) {
+                                        val parts = userName.trim().split("\\s+".toRegex())
+                                        if (parts.size == 1) parts[0].take(2).uppercase()
+                                        else (parts[0].take(1) + parts[1].take(1)).uppercase()
+                                    }
+                                    Text(
+                                        text = initials,
+                                        color = Color(0xFF682BF7),
+                                        fontSize = 14.sp,
+                                        letterSpacing = 0.14.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(Res.drawable.ic_profile_user),
+                                        contentDescription = "Profile",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppSearchField(
+                            modifier = Modifier.weight(1f),
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            title = null,
+                            placeholder = "Search services, hotels etc...",
+                            isSecure = false,
+                            isMandatory = false
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color.White)
+                                .border(0.8.dp, Color(0xFFC5C6CC), RoundedCornerShape(8.dp))
+                                .clickable { },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(Res.drawable.ic_filter_figma),
+                                contentDescription = "Filter",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(Res.drawable.ic_location),
+                            contentDescription = "Location",
+                            modifier = Modifier.size(17.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        val locText = if (isLoading) {
+                            "Fetching location..."
+                        } else if (address != null) {
+                            listOfNotNull(address.area, address.district, address.state)
+                                .filter { !it.isNullOrBlank() }
+                                .joinToString(", ")
+                        } else {
+                            "Location Unavailable"
+                        }
+                        Text(
+                            text = locText,
+                            fontSize = 12.sp,
+                            lineHeight = 14.sp,
+                            letterSpacing = 0.24.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF607181)
+                        )
+                    }
+                }
             }
-        }
-        Spacer(modifier = Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(Res.drawable.ic_location),
-                contentDescription = "Location",
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            val locText = if (isLoading) {
-                "Fetching location..."
-            } else if (address != null) {
-                listOfNotNull(address.area, address.district, address.state)
-                    .filter { !it.isNullOrBlank() }
-                    .joinToString(", ")
-            } else {
-                "Location Unavailable"
-            }
-            Text(
-                text = locText,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color(0xFF64748B)
-            )
-        }
-        Spacer(modifier = Modifier.height(18.dp))
-        Column(
-            Modifier.verticalScroll(rememberScrollState())
-        ) {
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
+            ) {
             val bannerImages = listOf(
                 Res.drawable.banner2,
                 Res.drawable.banner2
@@ -174,32 +278,24 @@ fun OthersScreen(
             ) {
                 Text(
                     "Emergency Services",
-                    fontSize = 13.sp,
-                    color = Color(0xFF1E293B),
-                    fontWeight = FontWeight.Bold
+                    fontSize = 16.sp,
+                    letterSpacing = 0.32.sp,
+                    color = Color(0xFF1A232C),
+                    fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier.weight(1f))
                 Text(
                     "View All >",
                     fontSize = 12.sp,
+                    letterSpacing = 0.36.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF682BF7)
-
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            val emergencyItems = remember {
-                listOf(
-                    EmergencyItem("tyre", "Tyre Works", Color(0xFFF0EEFF), imageRes = Res.drawable.eme_tyre, iconDrawer = { TyreIcon() }),
-                    EmergencyItem("mechanical", "Mechanical", Color(0xFFF0EEFF), imageRes = Res.drawable.eme_mech, iconDrawer = { MechanicalIcon() }),
-                    EmergencyItem("medical", "Medical", Color(0xFFFEEAE6), imageRes = Res.drawable.eme_medical, iconDrawer = { MedicalIcon() }),
-                    EmergencyItem("electrical", "Electrical", Color(0xFFDCF7EC), imageRes = Res.drawable.eme_elec, iconDrawer = { ElectricalIcon() }),
-                    EmergencyItem("breakdown", "Breakdown", Color(0xFFDCF7EC), imageRes = Res.drawable.eme_break, iconDrawer = { BreakdownIcon() }),
-                    EmergencyItem("accident", "Accident", Color(0xFFFEEAE6), imageRes = Res.drawable.eme_accident, iconDrawer = { AccidentIcon() })
-                )
-            }
+            val emergencyItems = remember { defaultEmergencyItems() }
 
             val chunkedEmergency = remember { emergencyItems.chunked(3) }
             Column(
@@ -344,15 +440,17 @@ fun HorizontalCardView(
         ) {
             Text(
                 title,
-                fontSize = 14.sp,
-                color = Color(0xFF1E293B),
-                fontWeight = FontWeight.Bold
+                fontSize = 16.sp,
+                letterSpacing = 0.32.sp,
+                color = Color(0xFF1A232C),
+                fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.weight(1f))
             val viewAllText = if (viewAllCount != null) "View All ($viewAllCount) >" else "View All >"
             Text(
                 text = viewAllText,
                 fontSize = 12.sp,
+                letterSpacing = 0.36.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color(0xFF682BF7)
             )
@@ -405,7 +503,7 @@ fun HorizontalScrollCard(
         Text(
             text = item.title,
             color = Color.White,
-            fontSize = 14.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             lineHeight = 17.sp,
             modifier = Modifier

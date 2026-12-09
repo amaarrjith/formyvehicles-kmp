@@ -119,33 +119,33 @@ fun OtpVerificationScreen(
                         })
                     }
                     .padding(paddingValues)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = 30.dp)
+                    .padding(top = 12.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
                         text = "OTP Verification",
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A),
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.26.sp,
+                        color = Color(0xFF1A232C),
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
                         text = "A 4-digit code was sent to your phone\n$formattedPhone",
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Normal,
-                        color = Color(0xFF475569),
+                        color = Color(0xFF1A232C),
                         textAlign = TextAlign.Center,
-                        lineHeight = 22.sp
+                        lineHeight = 22.sp,
+                        letterSpacing = 0.28.sp
                     )
 
                     Spacer(modifier = Modifier.height(40.dp))
@@ -164,7 +164,7 @@ fun OtpVerificationScreen(
                             onBackspace = {}
                         )
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         OtpDigitBox(
                             value = viewModel.otp2,
@@ -180,7 +180,7 @@ fun OtpVerificationScreen(
                             onBackspace = { focusRequester1.requestFocus() }
                         )
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         OtpDigitBox(
                             value = viewModel.otp3,
@@ -196,7 +196,7 @@ fun OtpVerificationScreen(
                             onBackspace = { focusRequester2.requestFocus() }
                         )
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         OtpDigitBox(
                             value = viewModel.otp4,
@@ -220,22 +220,26 @@ fun OtpVerificationScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = "You can resend OTP after ",
-                                fontSize = 15.sp,
-                                color = Color(0xFF64748B)
+                                fontSize = 14.sp,
+                                letterSpacing = 0.28.sp,
+                                color = Color(0xFF607181)
                             )
                             Text(
                                 text = formattedTime,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF6338F6)
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.28.sp,
+                                color = Color(0xFF682BF7)
                             )
                         }
                     } else {
                         Text(
                             text = "Resend code",
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF6338F6),
+                            lineHeight = 24.sp,
+                            letterSpacing = 0.28.sp,
+                            color = Color(0xFF682BF7),
                             modifier = Modifier.clickable {
                                 viewModel.onResendClick { onResendClick() }
                             }
@@ -246,7 +250,7 @@ fun OtpVerificationScreen(
                 val otpCode = viewModel.getOtp()
                 val isOtpComplete = otpCode.length == 4
 
-                Spacer(modifier = Modifier.height(48.dp))
+                Spacer(modifier = Modifier.height(40.dp))
 
                 AppPrimaryButton(
                     title = "Verify & Continue",
@@ -288,7 +292,7 @@ fun OtpDigitBox(
             }
         },
         modifier = modifier
-            .size(58.dp)
+            .size(56.dp)
             .focusRequester(focusRequester)
             .onKeyEvent { keyEvent ->
                 if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Backspace) {
@@ -303,22 +307,23 @@ fun OtpDigitBox(
                 }
             },
         textStyle = LocalTextStyle.current.copy(
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
+            fontFamily = getInterFontFamily(),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
-            color = Color(0xFF0F172A)
+            color = Color(0xFF1A232C)
         ),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color(0xFF0F172A),
-            unfocusedBorderColor = Color(0xFFE2E8F0),
+            focusedBorderColor = Color(0xFF1A232C),
+            unfocusedBorderColor = Color(0xFFC5C6CC),
             focusedContainerColor = Color.White,
             unfocusedContainerColor = Color.White,
-            focusedTextColor = Color(0xFF0F172A),
-            unfocusedTextColor = Color(0xFF0F172A),
-            cursorColor = Color(0xFF0F172A)
+            focusedTextColor = Color(0xFF1A232C),
+            unfocusedTextColor = Color(0xFF1A232C),
+            cursorColor = Color(0xFF1A232C)
         )
     )
 }

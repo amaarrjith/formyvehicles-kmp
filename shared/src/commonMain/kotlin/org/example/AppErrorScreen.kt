@@ -50,7 +50,8 @@ fun AppErrorScreen(
             Text(
                 text = errorMessage,
                 fontSize = 14.sp,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
+                lineHeight = 20.sp,
                 modifier = Modifier.padding(horizontal = 24.dp),
                 color = Color.Red,
                 textAlign = TextAlign.Center

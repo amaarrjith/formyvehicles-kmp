@@ -54,41 +54,42 @@ fun WelcomeScreen(
                 .navigationBarsPadding()
                 .background(Color.White)
         ) {
-            // Background Grid of Images matching Figma layout
+            // Background Grid of Images matching Figma layout (45:1171)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(top = 16.dp)
+                    .padding(horizontal = 30.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 // Left Column
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    SplashImage(Res.drawable.ic_welcome_1, 160.dp)
-                    SplashImage(Res.drawable.ic_welcome_1_2, 140.dp)
-                    SplashImage(Res.drawable.ic_welcome_1_3, 170.dp)
+                    SplashImage(Res.drawable.ic_welcome_1, 125.dp)
+                    SplashImage(Res.drawable.ic_welcome_1_2, 134.dp)
+                    SplashImage(Res.drawable.ic_welcome_1_3, 168.dp)
                 }
 
                 // Middle Column
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    SplashImage(Res.drawable.ic_welcome_1_4, 210.dp)
-                    SplashImage(Res.drawable.ic_welcome_1_5, 140.dp)
-                    SplashImage(Res.drawable.ic_welcome_1_6, 170.dp)
+                    SplashImage(Res.drawable.ic_welcome_1_4, 168.dp)
+                    SplashImage(Res.drawable.ic_welcome_1_5, 125.dp)
+                    SplashImage(Res.drawable.ic_welcome_1_6, 135.dp)
                 }
 
                 // Right Column
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    SplashImage(Res.drawable.ic_welcome_1_7, 210.dp)
-                    SplashImage(Res.drawable.hc_1, 140.dp)
-                    SplashImage(Res.drawable.oth_1, 170.dp)
+                    SplashImage(Res.drawable.ic_welcome_1_7, 168.dp)
+                    SplashImage(Res.drawable.hc_1, 134.dp)
+                    SplashImage(Res.drawable.oth_1, 168.dp)
                 }
             }
 
@@ -99,7 +100,7 @@ fun WelcomeScreen(
                     .background(
                         brush = Brush.verticalGradient(
                             0.0f to Color.Transparent,
-                            0.38f to Color.Transparent,
+                            0.28f to Color.White.copy(alpha = 0.14f),
                             0.58f to Color.White,
                             1.0f to Color.White
                         )
@@ -111,62 +112,70 @@ fun WelcomeScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 30.dp)
                     .navigationBarsPadding()
                     .padding(bottom = 24.dp),
                 horizontalAlignment = Alignment.Start
             ) {
                 Text(
                     text = "Welcome to",
-                    fontSize = 18.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Normal,
-                    color = Color(0xFF64748B)
+                    lineHeight = 24.sp,
+                    letterSpacing = 0.32.sp,
+                    color = Color(0xFF607181).copy(alpha = 0.9f)
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "ForMyVehicles ",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
+                        fontSize = 29.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 42.8.sp,
+                        letterSpacing = 0.32.sp,
+                        color = Color(0xFF1A232C)
                     )
                     Text(
                         text = "AI",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF6338F6)
+                        fontSize = 29.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 42.8.sp,
+                        letterSpacing = 0.32.sp,
+                        color = Color(0xFF682BF7)
                     )
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = "An application to manage your vehicle's\nhealth and emergency support.",
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
-                    color = Color(0xFF64748B),
-                    lineHeight = 22.sp
+                    lineHeight = 20.sp,
+                    letterSpacing = 0.56.sp,
+                    color = Color(0xFF607181).copy(alpha = 0.8f)
                 )
                 Spacer(modifier = Modifier.height(36.dp))
                 Button(
                     onClick = onNavigateToLogin,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(28.dp),
+                        .height(50.dp),
+                    shape = RoundedCornerShape(30.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF6338F6)
+                        containerColor = Color(0xFF682BF7)
                     )
                 ) {
                     Text(
                         text = "Login / Sign Up",
                         color = Color.White,
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.01.em
+                        lineHeight = 24.sp,
+                        letterSpacing = 0.32.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -178,8 +187,10 @@ fun WelcomeScreen(
                     Text(
                         text = "Continue as Guest",
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF334155)
+                        lineHeight = 24.sp,
+                        letterSpacing = 0.16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF173F60).copy(alpha = 0.8f)
                     )
                 }
             }
@@ -198,7 +209,7 @@ fun SplashImage(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(18.dp)),
+            .clip(RoundedCornerShape(9.dp)),
         contentScale = ContentScale.Crop
     )
 }

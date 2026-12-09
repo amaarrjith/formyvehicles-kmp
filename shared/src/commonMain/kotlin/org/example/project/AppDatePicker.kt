@@ -1,6 +1,6 @@
 package org.example.project
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,13 +17,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.ic_calendar
+import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,36 +68,11 @@ fun AppDatePicker(
             placeholder = placeholder,
             readOnly = true,
             trailingIcon = {
-                Canvas(modifier = Modifier.size(20.dp)) {
-                    val s = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    val c = Color(0xFF64748B)
-                    drawRect(
-                        color = c,
-                        topLeft = Offset(size.width * 0.1f, size.height * 0.25f),
-                        size = Size(size.width * 0.8f, size.height * 0.65f),
-                        style = s
-                    )
-                    drawLine(
-                        c,
-                        Offset(size.width * 0.1f, size.height * 0.4f),
-                        Offset(size.width * 0.9f, size.height * 0.4f),
-                        strokeWidth = 1.5.dp.toPx()
-                    )
-                    drawLine(
-                        c,
-                        Offset(size.width * 0.3f, size.height * 0.15f),
-                        Offset(size.width * 0.3f, size.height * 0.35f),
-                        strokeWidth = 1.5.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
-                    drawLine(
-                        c,
-                        Offset(size.width * 0.7f, size.height * 0.15f),
-                        Offset(size.width * 0.7f, size.height * 0.35f),
-                        strokeWidth = 1.5.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
-                }
+                Image(
+                    painter = painterResource(Res.drawable.ic_calendar),
+                    contentDescription = "Select Date",
+                    modifier = Modifier.size(20.dp)
+                )
             }
         )
 

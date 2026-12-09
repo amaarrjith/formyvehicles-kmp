@@ -24,6 +24,7 @@ import org.example.project.network.CountryApi
 import org.example.project.network.createHttpClient
 import org.example.project.phone.PhoneNumberValidator
 import org.example.project.repository.CountryRepository
+import org.example.project.viewmodel.EmergencyAssistanceViewModel
 import org.example.project.viewmodel.OthersViewModel
 import org.example.project.viewmodel.PhoneNumberViewModel
 import org.example.project.viewmodel.PrivacyPolicyViewModel
@@ -53,4 +54,5 @@ val appModule = module {
     factory { VehicleStatusViewModel(get(), get()) }
     factory { OthersViewModel(get()) }
     factory { PrivacyPolicyViewModel(get()) }
+    factory { EmergencyAssistanceViewModel(get(), get()) }
 }

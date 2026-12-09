@@ -1,5 +1,8 @@
 package org.example.project
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -18,9 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +32,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.ic_checkbox_check
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.SpanStyle
@@ -91,17 +98,17 @@ fun SignUpScreen(
             ) {
                 Text(
                     text = "Sign Up",
-                    letterSpacing = (-0.02).em,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F172A)
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.26.sp,
+                    color = Color(0xFF1A232C)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 val annotatedString = buildAnnotatedString {
                     append("Already have an account ? ")
-                    withStyle(style = SpanStyle(color = Color(0xFF6366F1), fontWeight = FontWeight.Bold)) {
+                    withStyle(style = SpanStyle(color = Color(0xFF682BF7), fontWeight = FontWeight.SemiBold)) {
                         append("Login Now")
                     }
                 }
@@ -110,8 +117,9 @@ fun SignUpScreen(
                     text = annotatedString,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Normal,
-                    letterSpacing = 0.01.em,
-                    color = Color(0xFF334155),
+                    lineHeight = 24.sp,
+                    letterSpacing = 0.3.sp,
+                    color = Color(0xFF1A232C),
                     modifier = Modifier.clickable { onNavigateToLogin() }
                 )
 
@@ -163,32 +171,44 @@ fun SignUpScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Terms and Privacy Checkbox Row
+                // Terms and Privacy Checkbox Row (Figma 24dp x 24dp rounded 6dp checkbox)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Checkbox(
-                        checked = uiState.isTermsAccepted,
-                        onCheckedChange = { viewModel.onTermsAcceptedChange(it) },
-                        colors = CheckboxDefaults.colors(
-                            checkedColor = Color(0xFF6366F1),
-                            uncheckedColor = Color(0xFFCBD5E1),
-                            checkmarkColor = Color.White
-                        )
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(if (uiState.isTermsAccepted) Color(0xFF682BF7) else Color.White)
+                            .border(
+                                width = 1.5.dp,
+                                color = if (uiState.isTermsAccepted) Color(0xFF682BF7) else Color(0xFFC5C6CC),
+                                shape = RoundedCornerShape(6.dp)
+                            )
+                            .clickable { viewModel.onTermsAcceptedChange(!uiState.isTermsAccepted) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (uiState.isTermsAccepted) {
+                            Image(
+                                painter = painterResource(Res.drawable.ic_checkbox_check),
+                                contentDescription = "Accepted",
+                                modifier = Modifier.size(12.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
                     val termsText = remember {
                         buildAnnotatedString {
                             append("I've read and agree with the ")
                             pushStringAnnotation(tag = "TERMS", annotation = "terms")
-                            withStyle(style = SpanStyle(color = Color(0xFF6366F1), fontWeight = FontWeight.SemiBold)) {
+                            withStyle(style = SpanStyle(color = Color(0xFF682BF7), fontWeight = FontWeight.Normal)) {
                                 append("Terms and Conditions")
                             }
                             pop()
                             append(" and the ")
                             pushStringAnnotation(tag = "PRIVACY", annotation = "privacy")
-                            withStyle(style = SpanStyle(color = Color(0xFF6366F1), fontWeight = FontWeight.SemiBold)) {
+                            withStyle(style = SpanStyle(color = Color(0xFF682BF7), fontWeight = FontWeight.Normal)) {
                                 append("Privacy Policy.")
                             }
                             pop()
@@ -198,9 +218,11 @@ fun SignUpScreen(
                     ClickableText(
                         text = termsText,
                         style = TextStyle(
-                            fontSize = 13.sp,
-                            color = Color(0xFF334155),
-                            letterSpacing = 0.01.em
+                            fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp,
+                            letterSpacing = 0.12.sp,
+                            color = Color(0xFF1A232C)
                         ),
                         modifier = Modifier.weight(1f),
                         onClick = { offset ->

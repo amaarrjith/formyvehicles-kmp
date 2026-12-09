@@ -75,15 +75,18 @@ fun MyVehiclesScreen(
                 Column {
                     Text(
                         text = "My Vehicles",
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 32.sp,
+                        letterSpacing = 0.26.sp,
+                        color = Color(0xFF1A232C)
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${uiState.vehicleList.size} Vehicles in your garage",
                         fontSize = 14.sp,
-                        color = Color(0xFF64748B)
+                        letterSpacing = 0.28.sp,
+                        color = Color(0xFF607181)
                     )
                 }
             }
@@ -106,7 +109,8 @@ fun MyVehiclesScreen(
                 ) {
                     Text(
                         text = uiState.errorMessage ?: "No vehicles found in your garage.",
-                        fontSize = 16.sp,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium,
                         color = Color(0xFF64748B)
                     )
                 }

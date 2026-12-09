@@ -29,6 +29,9 @@ data class VehicleStatusUiState(
     val tempSelectedVehicleFilter: UserVehicle? = null,
     val isChooseVehicleSheetOpen: Boolean = false,
     val selectedStatusDetail: VehicleStatus? = null,
+    val isStatusDetailLoading: Boolean = false,
+    val isUpdatingStatus: Boolean = false,
+    val statusDetailError: String? = null,
     val statusList: List<VehicleStatus> = emptyList(),
     val userVehicles: List<UserVehicle> = emptyList(),
     val isAddStatusSheetOpen: Boolean = false,
@@ -134,7 +137,7 @@ class VehicleStatusViewModel(
                 is NetworkResult.Success -> {
                     _uiState.update {
                         it.copy(
-                            infoTypes = result.data.types,
+                            infoTypes = result.data,
                             isInfoTypesLoading = false
                         )
                     }
@@ -280,7 +283,91 @@ class VehicleStatusViewModel(
 
 
     fun setSelectedStatusDetail(status: VehicleStatus?) {
-        _uiState.update { it.copy(selectedStatusDetail = status) }
+        if (status == null) {
+            _uiState.update {
+                it.copy(
+                    selectedStatusDetail = null,
+                    isStatusDetailLoading = false,
+                    statusDetailError = null
+                )
+            }
+            return
+        }
+        if (_uiState.value.isStatusDetailLoading) return
+        _uiState.update {
+            it.copy(
+                selectedStatusDetail = null,
+                isStatusDetailLoading = true,
+                statusDetailError = null
+            )
+        }
+        fetchSelectedStatusDetails(status.id)
+    }
+
+    private fun fetchSelectedStatusDetails(statusId: Int) {
+        viewModelScope.launch {
+            when (val result = vehicleRepository.getVehicleStatusDetails(statusId)) {
+                is NetworkResult.Success -> {
+                    val detailed = result.data
+                    _uiState.update { state ->
+                        if (!state.isStatusDetailLoading) return@update state
+                        val updatedList = state.statusList.map { item ->
+                            if (item.id == statusId) detailed else item
+                        }
+                        state.copy(
+                            selectedStatusDetail = detailed,
+                            statusList = updatedList,
+                            isStatusDetailLoading = false,
+                            statusDetailError = null
+                        )
+                    }
+                }
+                is NetworkResult.Error -> {
+                    val msg = result.message.ifBlank { "Unable to load status details" }
+                    _uiState.update { state ->
+                        state.copy(
+                            selectedStatusDetail = null,
+                            isStatusDetailLoading = false,
+                            statusDetailError = msg
+                        )
+                    }
+                    showErrorToast(msg, "Status Details")
+                }
+            }
+        }
+    }
+
+    fun markSelectedStatusAsCompleted() {
+        val current = _uiState.value.selectedStatusDetail ?: return
+        if (_uiState.value.isUpdatingStatus) return
+        _uiState.update { it.copy(isUpdatingStatus = true) }
+        viewModelScope.launch {
+            when (val result = vehicleRepository.updateVehicleInfoStatus(current.id)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { state ->
+                        val updatedList = state.statusList.map { item ->
+                            if (item.id == current.id) item.copy(status = 1) else item
+                        }
+                        state.copy(
+                            statusList = updatedList,
+                            selectedStatusDetail = null,
+                            isUpdatingStatus = false
+                        )
+                    }
+                    showSuccessToast(
+                        result.data.message?.takeIf { it.isNotBlank() } ?: "Status marked as completed",
+                        "Vehicle Status"
+                    )
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isUpdatingStatus = false) }
+                    showErrorToast(
+                        result.message.ifBlank { "Failed to update status" },
+                        "Vehicle Status"
+                    )
+                }
+            }
+        }
     }
 
     fun setAddStatusSheetOpen(isOpen: Boolean) {
@@ -411,7 +498,8 @@ class VehicleStatusViewModel(
                 vehicleId = vehicleId,
                 typeId = typeId,
                 date = apiDate,
-                cycle = cycleInt
+                cycle = cycleInt,
+                status = 1
             )
 
             when (result) {

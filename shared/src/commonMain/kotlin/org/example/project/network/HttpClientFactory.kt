@@ -13,11 +13,13 @@ import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.call.body
 import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.request
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.encodedPath
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -28,7 +30,7 @@ import org.example.project.data.settings.AppPreferences
 import org.example.project.data.settings.AuthPreferences
 import org.example.project.setPersistedString
 
-internal const val BASE_URL = "https://formyvehiclesai-api.onrender.com/api/"
+internal const val BASE_URL = "http://192.168.1.32:8000/api/"
 
 internal fun HttpClientConfig<*>.commonConfig(authPreferences: AuthPreferences, appPreferences: AppPreferences) {
     install(ContentNegotiation) {
@@ -40,9 +42,9 @@ internal fun HttpClientConfig<*>.commonConfig(authPreferences: AuthPreferences, 
     }
 
     install(HttpTimeout) {
-        requestTimeoutMillis = 30_000
-        connectTimeoutMillis = 15_000
-        socketTimeoutMillis = 30_000
+        requestTimeoutMillis = 60_000
+        connectTimeoutMillis = 30_000
+        socketTimeoutMillis = 60_000
     }
 
     install(Auth) {
@@ -55,6 +57,13 @@ internal fun HttpClientConfig<*>.commonConfig(authPreferences: AuthPreferences, 
                 } else null
             }
             refreshTokens {
+                val requestPath = response.request.url.encodedPath
+                if (isPublicAuthEndpoint(requestPath)) {
+                    return@refreshTokens null
+                }
+                if (oldTokens == null && !org.example.project.isUserLoggedIn()) {
+                    return@refreshTokens null
+                }
                 val refreshToken = authPreferences.getRefreshToken()
                 if (refreshToken.isNullOrBlank()) {
                     println("KTOR => No refresh token available, logging out...")
@@ -111,7 +120,9 @@ internal fun HttpClientConfig<*>.commonConfig(authPreferences: AuthPreferences, 
                 }
                 null
             }
-            sendWithoutRequest { true }
+            sendWithoutRequest { request ->
+                !isPublicAuthEndpoint(request.url.encodedPath)
+            }
         }
     }
 
@@ -131,4 +142,37 @@ internal fun HttpClientConfig<*>.commonConfig(authPreferences: AuthPreferences, 
     }
 }
 
+internal fun HttpClientConfig<*>.externalJsonConfig() {
+    install(ContentNegotiation) {
+        json(Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            encodeDefaults = true
+        })
+    }
+
+    install(HttpTimeout) {
+        requestTimeoutMillis = 60_000
+        connectTimeoutMillis = 30_000
+        socketTimeoutMillis = 60_000
+    }
+}
+
+private val PUBLIC_AUTH_ENDPOINTS = listOf(
+    ApiEndpoints.LOGIN,
+    ApiEndpoints.REGISTER,
+    ApiEndpoints.SEND_OTP,
+    ApiEndpoints.VERIFY_OTP,
+    ApiEndpoints.FORGOT_PASSWORD,
+    ApiEndpoints.REFRESH_TOKEN
+)
+
+private fun isPublicAuthEndpoint(encodedPath: String): Boolean {
+    val normalized = encodedPath.trimEnd('/')
+    return PUBLIC_AUTH_ENDPOINTS.any { endpoint ->
+        normalized.endsWith("/$endpoint") || normalized == endpoint
+    }
+}
+
 expect fun createHttpClient(authPreferences: AuthPreferences, appPreferences: AppPreferences): HttpClient
+expect fun createExternalHttpClient(): HttpClient

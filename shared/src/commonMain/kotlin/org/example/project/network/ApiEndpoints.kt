@@ -16,6 +16,8 @@ object ApiEndpoints {
     const val VEHICLE_MODELS = "vehicle/vehicle-models"
     const val GENERIC_CONTENT = "generic/app-policy"
     const val ADD_VEHICLE_INFO = "vehicle/add-info"
-    const val VEHICLE_INFO_TYPES = "vehicle/info-types"
+    const val VEHICLE_INFO_TYPES = "vehicle/work-types-list"
     const val VEHICLE_INFO_LIST = "vehicle/info-list"
+    const val VEHICLE_INFO_DETAILS = "vehicle/info-details"
+    const val UPDATE_VEHICLE_INFO_STATUS = "vehicle/update-info-status"
 }

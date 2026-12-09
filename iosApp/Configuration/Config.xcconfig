@@ -7,3 +7,4 @@ CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
 
 OTHER_LDFLAGS = $(inherited) -lsqlite3
+FRAMEWORK_SEARCH_PATHS = $(inherited) "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"

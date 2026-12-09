@@ -13,6 +13,7 @@ import androidx.compose.foundation.horizontalScroll
 import org.example.project.data.model.UserVehicle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -41,17 +43,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.ic_add_plus
+import formyvehiclesai.shared.generated.resources.ic_alarm_clock
+import formyvehiclesai.shared.generated.resources.ic_calendar
+import formyvehiclesai.shared.generated.resources.ic_chevron_down_status
+import formyvehiclesai.shared.generated.resources.ic_chevron_left_figma
+import formyvehiclesai.shared.generated.resources.ic_done_check
+import formyvehiclesai.shared.generated.resources.ic_filter_figma
+import formyvehiclesai.shared.generated.resources.ic_radio_checked
+import formyvehiclesai.shared.generated.resources.ic_radio_unchecked
+import formyvehiclesai.shared.generated.resources.ic_today_marker_pointer
 import formyvehiclesai.shared.generated.resources.img_car_swift
 import formyvehiclesai.shared.generated.resources.img_bike_glamour
 import org.jetbrains.compose.resources.painterResource
@@ -78,172 +87,147 @@ fun VehicleStatusScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(Color(0xFFFBFBFD))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .imePadding()
         ) {
-            // Header Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Shadowed white top chrome matching Figma (20:895 / 20:1249)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.White,
+                shadowElevation = 4.dp
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(Color(0xFFF8FAFC), RoundedCornerShape(12.dp))
-                        .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(12.dp))
-                        .clickable { onBackClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Canvas(modifier = Modifier.size(16.dp)) {
-                        val path = Path().apply {
-                            moveTo(size.width * 0.6f, size.height * 0.2f)
-                            lineTo(size.width * 0.3f, size.height * 0.5f)
-                            lineTo(size.width * 0.6f, size.height * 0.8f)
-                        }
-                        drawPath(
-                            path = path,
-                            color = Color(0xFF1E293B),
-                            style = Stroke(
-                                width = 2.2.dp.toPx(),
-                                cap = StrokeCap.Round,
-                                join = StrokeJoin.Round
-                            )
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Text(
-                    text = "My Vehicle Status",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B)
-                )
-            }
-
-            // Results selector dropdown & Filter badge row matching screenshot
-            val rotationAngle by animateFloatAsState(
-                targetValue = if (uiState.isChooseVehicleSheetOpen) 180f else 0f,
-                animationSpec = tween(durationMillis = 250)
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Left Selector
                 Column(
                     modifier = Modifier
-                        .clickable { viewModel.openChooseVehicleSheet() }
-                        .padding(vertical = 4.dp)
+                        .fillMaxWidth()
+                        .statusBarsPadding()
                 ) {
-                    Text(
-                        text = "Result Showing for",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = Color(0xFF64748B)
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    // Header Bar
                     Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .padding(horizontal = 20.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val currentSelectedFilter = uiState.selectedVehicleFilter
-                        val displayText = if (currentSelectedFilter == null) {
-                            "All (${uiState.userVehicles.size} Vehicles)"
-                        } else {
-                            "${currentSelectedFilter.brand.name} ${currentSelectedFilter.vehicleModel.name}"
-                        }
-                        Text(
-                            text = displayText,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0F172A)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Canvas(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .rotate(rotationAngle)
-                        ) {
-                            val path = Path().apply {
-                                moveTo(size.width * 0.2f, size.height * 0.38f)
-                                lineTo(size.width * 0.5f, size.height * 0.68f)
-                                lineTo(size.width * 0.8f, size.height * 0.38f)
-                            }
-                            drawPath(
-                                path = path,
-                                color = Color(0xFF64748B),
-                                style = Stroke(
-                                    width = 2.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                    join = StrokeJoin.Round
-                                )
-                            )
-                        }
-                    }
-                }
+                        AppBackButton(onBackButtonPressed = onBackClick)
 
-                // Filter Pill Button matching screenshot
-                Row(
-                    modifier = Modifier
-                        .height(38.dp)
-                        .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(20.dp))
-                        .background(Color.White, RoundedCornerShape(20.dp))
-                        .clickable { viewModel.openChooseVehicleSheet() }
-                        .padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Canvas(modifier = Modifier.size(15.dp)) {
-                        val color = Color(0xFF1E293B)
-                        val stroke = 1.6.dp.toPx()
-                        // Top line
-                        drawLine(color, Offset(0f, size.height * 0.2f), Offset(size.width, size.height * 0.2f), strokeWidth = stroke, cap = StrokeCap.Round)
-                        drawCircle(color, radius = 2.dp.toPx(), center = Offset(size.width * 0.7f, size.height * 0.2f))
-                        // Middle line
-                        drawLine(color, Offset(0f, size.height * 0.5f), Offset(size.width, size.height * 0.5f), strokeWidth = stroke, cap = StrokeCap.Round)
-                        drawCircle(color, radius = 2.dp.toPx(), center = Offset(size.width * 0.3f, size.height * 0.5f))
-                        // Bottom line
-                        drawLine(color, Offset(0f, size.height * 0.8f), Offset(size.width, size.height * 0.8f), strokeWidth = stroke, cap = StrokeCap.Round)
-                        drawCircle(color, radius = 2.dp.toPx(), center = Offset(size.width * 0.65f, size.height * 0.8f))
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Filter",
-                        color = Color(0xFF1E293B),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .background(Color(0xFF5E17EB), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val filterCount = if (uiState.activeFilterCount > 0) uiState.activeFilterCount else (uiState.userVehicles.size.takeIf { it > 0 } ?: 2)
+                        Spacer(modifier = Modifier.width(11.dp))
+
                         Text(
-                            text = filterCount.toString(),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
+                            text = "My Vehicle Status",
+                            fontSize = 15.sp,
+                            lineHeight = 18.sp,
+                            letterSpacing = 0.3.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF1A232C)
                         )
+                    }
+
+                    // Results selector dropdown & Filter badge row
+                    val rotationAngle by animateFloatAsState(
+                        targetValue = if (uiState.isChooseVehicleSheetOpen) 180f else 0f,
+                        animationSpec = tween(durationMillis = 250)
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(top = 2.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        // Left Selector
+                        Column(
+                            modifier = Modifier
+                                .clickable { viewModel.openChooseVehicleSheet() }
+                                .padding(vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "Result Showing for",
+                                fontSize = 12.sp,
+                                lineHeight = 14.sp,
+                                letterSpacing = 0.24.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF607181)
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val currentSelectedFilter = uiState.selectedVehicleFilter
+                                val displayText = if (currentSelectedFilter == null) {
+                                    "All (${uiState.userVehicles.size} Vehicles)"
+                                } else {
+                                    "${currentSelectedFilter.brand.name} ${currentSelectedFilter.vehicleModel.name}"
+                                }
+                                Text(
+                                    text = displayText,
+                                    fontSize = 15.sp,
+                                    letterSpacing = 0.3.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF1A232C)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Image(
+                                    painter = painterResource(Res.drawable.ic_chevron_down_status),
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .rotate(rotationAngle)
+                                )
+                            }
+                        }
+
+                        // Filter Pill Button matching Figma (height 36.dp, 8.dp radius, 0.8.dp #C5C6CC border)
+                        Row(
+                            modifier = Modifier
+                                .height(36.dp)
+                                .border(0.8.dp, Color(0xFFC5C6CC), RoundedCornerShape(8.dp))
+                                .background(Color.White, RoundedCornerShape(8.dp))
+                                .clickable { viewModel.openChooseVehicleSheet() }
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                painter = painterResource(Res.drawable.ic_filter_figma),
+                                contentDescription = "Filter",
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Filter",
+                                color = Color(0xFF1A232C),
+                                fontSize = 14.sp,
+                                letterSpacing = 0.42.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .background(Color(0xFF682BF7), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val filterCount = if (uiState.activeFilterCount > 0) uiState.activeFilterCount else (uiState.userVehicles.size.takeIf { it > 0 } ?: 2)
+                                Text(
+                                    text = filterCount.toString(),
+                                    fontFamily = getInterFontFamily(),
+                                    color = Color.White,
+                                    fontSize = 11.sp,
+                                    lineHeight = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             if (uiState.isLoading) {
                 AppLoader(message = "Generating status timeline...")
@@ -299,17 +283,16 @@ fun VehicleStatusScreen(
                             }
 
                             val isExpanded = expandedDates[date] ?: false
-                            val diff = dateDays - todayDays
-                            val isDone = diff < 0
-                            val daysOffsetString = if (isDone) "Done" else "${diff} Days"
+                            val groupAllDone = dateStatuses.all { it.status == 1 }
+                            val groupOffsetString = if (groupAllDone) "Done" else "Pending"
 
                             if (dateStatuses.size > 1 && !isExpanded) {
                                 item(key = "group_$date") {
                                     TimelineGroupRow(
                                         date = date,
                                         statuses = dateStatuses,
-                                        isDone = isDone,
-                                        daysOffset = daysOffsetString,
+                                        isDone = groupAllDone,
+                                        daysOffset = groupOffsetString,
                                         onToggleExpand = {
                                             expandedDates[date] = true
                                         }
@@ -317,12 +300,17 @@ fun VehicleStatusScreen(
                                 }
                             } else {
                                 itemsIndexed(dateStatuses, key = { _, s -> "status_${s.id}" }) { idx, status ->
+                                    val isMultiExpanded = dateStatuses.size > 1 && isExpanded
+                                    val itemIsDone = status.status == 1
+                                    val itemOffsetString = if (itemIsDone) "Done" else "Pending"
                                     TimelineEventRow(
                                         status = status,
-                                        displayDate = if (idx == 0) date else "",
-                                        isDone = isDone,
-                                        daysOffset = if (idx == 0) daysOffsetString else "",
+                                        displayDate = if (isMultiExpanded || idx == 0) date else "",
+                                        isDone = itemIsDone,
+                                        daysOffset = if (isMultiExpanded || idx == 0) itemOffsetString else "",
                                         vehicleSubtitle = getVehicleSubtitle(status, uiState.userVehicles, uiState.selectedVehicleFilter),
+                                        subIndexLabel = if (isMultiExpanded) "# ${(idx + 1).toString().padStart(2, '0')}" else null,
+                                        rowBackgroundColor = if (isMultiExpanded) Color(0xFFEBF1FD) else Color.Transparent,
                                         onStatusClick = {
                                             viewModel.setSelectedStatusDetail(status)
                                         }
@@ -331,20 +319,10 @@ fun VehicleStatusScreen(
 
                                 if (dateStatuses.size > 1 && isExpanded) {
                                     item(key = "collapse_$date") {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(start = 98.dp, bottom = 12.dp)
-                                                .clickable { expandedDates[date] = false },
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "- Hide Details",
-                                                color = Color(0xFF5E17EB),
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
+                                        TimelineCollapseRow(
+                                            rowBackgroundColor = Color(0xFFEBF1FD),
+                                            onCollapse = { expandedDates[date] = false }
+                                        )
                                     }
                                 }
                             }
@@ -365,453 +343,661 @@ fun VehicleStatusScreen(
             FloatingActionButton(
                 onClick = { viewModel.setAddStatusSheetOpen(true) },
                 modifier = Modifier
+                    .navigationBarsPadding()
                     .align(Alignment.BottomEnd)
                     .padding(end = 24.dp, bottom = 44.dp),
+
                 shape = CircleShape,
-                containerColor = Color(0xFF5E17EB),
+                containerColor = Color(0xFF682BF7),
                 contentColor = Color.White,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp)
             ) {
-                Canvas(modifier = Modifier.size(20.dp)) {
-                    val stroke = 3.dp.toPx()
-                    drawLine(
-                        color = Color.White,
-                        start = Offset(size.width * 0.5f, 0f),
-                        end = Offset(size.width * 0.5f, size.height),
-                        strokeWidth = stroke,
-                        cap = StrokeCap.Round
-                    )
-                    drawLine(
-                        color = Color.White,
-                        start = Offset(0f, size.height * 0.5f),
-                        end = Offset(size.width, size.height * 0.5f),
-                        strokeWidth = stroke,
-                        cap = StrokeCap.Round
-                    )
-                }
+                Image(
+                    painter = painterResource(Res.drawable.ic_add_plus),
+                    contentDescription = "Add Status",
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
 
-        // "Choose Vehicle" Modal Bottom Sheet matching user screenshot
+        // "Choose Vehicle" Modal Bottom Sheet matching Figma (20:1363)
         if (uiState.isChooseVehicleSheetOpen) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
                 onDismissRequest = { viewModel.setChooseVehicleSheetOpen(false) },
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(top = 48.dp),
                 sheetState = sheetState,
-                dragHandle = { BottomSheetDefaults.DragHandle() },
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                containerColor = Color.White
+                dragHandle = { FigmaDragHandle() },
+                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+                containerColor = Color.White,
+                contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .padding(bottom = 24.dp)
-                    ) {
-                    Text(
-                        text = "Choose Vehicle",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        // Option 1: All Vehicle
-                        val isAllSelected = uiState.tempSelectedVehicleFilter == null
-                        Card(
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { viewModel.setTempSelectedVehicleFilter(null) },
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(
-                                width = if (isAllSelected) 1.8.dp else 1.dp,
-                                color = if (isAllSelected) Color(0xFF6366F1) else Color(0xFFE2E8F0)
-                            ),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isAllSelected) Color(0xFFF5F3FF) else Color.White
-                            )
+                                .weight(1f, fill = false)
+                                .padding(horizontal = 16.dp)
                         ) {
-                            Row(
+                            Text(
+                                text = "Choose Vehicle",
+                                fontSize = 16.sp,
+                                letterSpacing = 0.32.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1A232C)
+                            )
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .weight(1f, fill = false)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                // Left Radio / Checkmark ic_filter
-                                Box(
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .background(
-                                            if (isAllSelected) Color(0xFF6366F1) else Color.Transparent,
-                                            CircleShape
-                                        )
-                                        .border(
-                                            width = if (isAllSelected) 0.dp else 1.5.dp,
-                                            color = if (isAllSelected) Color.Transparent else Color(0xFF94A3B8),
-                                            shape = CircleShape
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (isAllSelected) {
-                                        Canvas(modifier = Modifier.size(12.dp)) {
-                                            val checkPath = Path().apply {
-                                                moveTo(size.width * 0.2f, size.height * 0.5f)
-                                                lineTo(size.width * 0.45f, size.height * 0.75f)
-                                                lineTo(size.width * 0.85f, size.height * 0.25f)
-                                            }
-                                            drawPath(
-                                                path = checkPath,
-                                                color = Color.White,
-                                                style = Stroke(
-                                                    width = 2.5.dp.toPx(),
-                                                    cap = StrokeCap.Round,
-                                                    join = StrokeJoin.Round
-                                                )
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.width(14.dp))
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = "All Vehicle",
-                                            fontSize = 16.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1E293B)
-                                        )
-                                        Text(
-                                            text = "Default",
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Normal,
-                                            color = Color(0xFF94A3B8)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "Shows All Vehicle status in one Timeline",
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Normal,
-                                        color = Color(0xFF64748B)
-                                    )
-                                }
-                            }
-                        }
-
-                        // Option 2...N: Vehicles added in DB
-                        uiState.userVehicles.forEach { vehicle ->
-                            val isVehicleSelected = uiState.tempSelectedVehicleFilter?.id == vehicle.id
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { viewModel.setTempSelectedVehicleFilter(vehicle) },
-                                shape = RoundedCornerShape(16.dp),
-                                border = BorderStroke(
-                                    width = if (isVehicleSelected) 1.8.dp else 1.dp,
-                                    color = if (isVehicleSelected) Color(0xFF6366F1) else Color(0xFFE2E8F0)
-                                ),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isVehicleSelected) Color(0xFFF5F3FF) else Color.White
-                                )
-                            ) {
-                                Row(
+                                // Option 1: All Vehicle
+                                val isAllSelected = uiState.tempSelectedVehicleFilter == null
+                                Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .clickable { viewModel.setTempSelectedVehicleFilter(null) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(
+                                        width = if (isAllSelected) 1.5.dp else 0.8.dp,
+                                        color = if (isAllSelected) Color(0xFF682BF7) else Color(0xFFC5C6CC)
+                                    ),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White)
                                 ) {
-                                    // Left Selection Radio
-                                    Box(
+                                    Row(
                                         modifier = Modifier
-                                            .size(24.dp)
-                                            .background(
-                                                if (isVehicleSelected) Color(0xFF6366F1) else Color.Transparent,
-                                                CircleShape
-                                            )
-                                            .border(
-                                                width = if (isVehicleSelected) 0.dp else 1.5.dp,
-                                                color = if (isVehicleSelected) Color.Transparent else Color(0xFF94A3B8),
-                                                shape = CircleShape
-                                            ),
-                                        contentAlignment = Alignment.Center
+                                            .fillMaxWidth()
+                                            .heightIn(min = 86.dp)
+                                            .padding(horizontal = 14.dp, vertical = 14.dp),
+                                        verticalAlignment = Alignment.Top
                                     ) {
-                                        if (isVehicleSelected) {
-                                             Canvas(modifier = Modifier.size(12.dp)) {
-                                                val checkPath = Path().apply {
-                                                    moveTo(size.width * 0.2f, size.height * 0.5f)
-                                                    lineTo(size.width * 0.45f, size.height * 0.75f)
-                                                    lineTo(size.width * 0.85f, size.height * 0.25f)
-                                                }
-                                                drawPath(
-                                                    path = checkPath,
-                                                    color = Color.White,
-                                                    style = Stroke(
-                                                        width = 2.5.dp.toPx(),
-                                                        cap = StrokeCap.Round,
-                                                        join = StrokeJoin.Round
-                                                    )
+                                        SelectionRadioCircle(
+                                            isSelected = isAllSelected,
+                                            modifier = Modifier.padding(top = 1.dp)
+                                        )
+
+                                        Spacer(modifier = Modifier.width(15.dp))
+
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = "All Vehicle",
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 22.sp,
+                                                    letterSpacing = 0.14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Color(0xFF1A232C)
+                                                )
+                                                Text(
+                                                    text = "Default",
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 14.sp,
+                                                    letterSpacing = 0.24.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = Color(0xFF607181)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = "Shows All Vehicle status in one Timeline",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Normal,
+                                                lineHeight = 16.sp,
+                                                letterSpacing = 0.24.sp,
+                                                color = Color(0xFF1A232C)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                // Option 2...N: Vehicles added in DB
+                                uiState.userVehicles.forEach { vehicle ->
+                                    val isVehicleSelected = uiState.tempSelectedVehicleFilter?.id == vehicle.id
+                                    val isBike = vehicle.vehicleType.name.contains("Bike", ignoreCase = true) ||
+                                        vehicle.vehicleType.name.contains("Two", ignoreCase = true) ||
+                                        vehicle.vehicleType.name.contains("Scooter", ignoreCase = true)
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { viewModel.setTempSelectedVehicleFilter(vehicle) },
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(
+                                            width = if (isVehicleSelected) 1.5.dp else 0.8.dp,
+                                            color = if (isVehicleSelected) Color(0xFF682BF7) else Color(0xFFC5C6CC)
+                                        ),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 107.dp)
+                                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            SelectionRadioCircle(isSelected = isVehicleSelected)
+
+                                            Spacer(modifier = Modifier.width(15.dp))
+
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = vehicle.registrationNumber,
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 22.sp,
+                                                    letterSpacing = 0.14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Color(0xFF1A232C)
+                                                )
+                                                Text(
+                                                    text = "${vehicle.brand.name} ${vehicle.vehicleModel.name}",
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 22.sp,
+                                                    letterSpacing = 0.14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Color(0xFF1A232C)
+                                                )
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Text(
+                                                    text = vehicle.brand.name,
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 16.sp,
+                                                    letterSpacing = 0.24.sp,
+                                                    fontWeight = FontWeight.Normal,
+                                                    color = Color(0xFF1A232C)
+                                                )
+                                                Text(
+                                                    text = "${vehicle.year}  ${vehicle.fuelType}  ${vehicle.gearType}",
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 16.sp,
+                                                    letterSpacing = 0.24.sp,
+                                                    fontWeight = FontWeight.Normal,
+                                                    color = Color(0xFF1A232C)
+                                                )
+                                            }
+
+                                            Spacer(modifier = Modifier.width(10.dp))
+
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(width = 109.dp, height = 79.dp)
+                                                    .clip(RoundedCornerShape(4.dp))
+                                                    .background(Color.White),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Image(
+                                                    painter = painterResource(
+                                                        if (isBike) Res.drawable.img_bike_glamour else Res.drawable.img_car_swift
+                                                    ),
+                                                    contentDescription = vehicle.vehicleModel.name,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentScale = if (isBike) ContentScale.Fit else ContentScale.Crop
                                                 )
                                             }
                                         }
                                     }
-
-                                    Spacer(modifier = Modifier.width(14.dp))
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = vehicle.registrationNumber,
-                                            fontSize = 16.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1E293B)
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = "${vehicle.brand.name} ${vehicle.vehicleModel.name}",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1E293B)
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = vehicle.brand.name,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Normal,
-                                            color = Color(0xFF64748B)
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = "${vehicle.year} ${vehicle.fuelType} ${vehicle.gearType}",
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Normal,
-                                            color = Color(0xFF64748B)
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.width(12.dp))
-
-                                    // Vehicle Image Thumbnail
-                                    Image(
-                                        painter = painterResource(
-                                            if (vehicle.vehicleType.name.contains("Bike", ignoreCase = true) || vehicle.vehicleType.name.contains("Two", ignoreCase = true)) Res.drawable.img_bike_glamour else Res.drawable.img_car_swift
-                                        ),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(90.dp, 60.dp)
-                                    )
                                 }
                             }
+
+                            Spacer(modifier = Modifier.height(16.dp))
                         }
+
+                        SheetFooterBar(
+                            actionLabel = "Continue",
+                            onBack = { viewModel.setChooseVehicleSheetOpen(false) },
+                            onAction = { viewModel.applyChooseVehicleSelection() }
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(Color(0xFFE2E8F0))
+                    BaseToastHost(
+                        viewModel = viewModel,
+                        modifier = Modifier.matchParentSize(),
+                        fillParent = false
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Bottom Action Row matching screenshot: < Back and Continue
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .clickable { viewModel.setChooseVehicleSheetOpen(false) }
-                                .padding(vertical = 8.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Canvas(modifier = Modifier.size(16.dp)) {
-                                val arrow = Path().apply {
-                                    moveTo(size.width * 0.65f, size.height * 0.2f)
-                                    lineTo(size.width * 0.35f, size.height * 0.5f)
-                                    lineTo(size.width * 0.65f, size.height * 0.8f)
-                                }
-                                drawPath(
-                                    path = arrow,
-                                    color = Color(0xFF1E293B),
-                                    style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Back",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1E293B)
-                            )
-                        }
-
-                        Button(
-                            onClick = { viewModel.applyChooseVehicleSelection() },
-                            modifier = Modifier
-                                .height(52.dp)
-                                .width(160.dp),
-                            shape = RoundedCornerShape(26.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF6366F1),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(
-                                text = "Continue",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
                 }
-
-                BaseToastHost(
-                    viewModel = viewModel,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                )
             }
         }
-    }
 
-        // Status Detail Modal Bottom Sheet when user taps any status card
+        // Status Detail Modal Bottom Sheet when user taps any status card (Figma 20:1620)
         val selectedStatus = uiState.selectedStatusDetail
-        if (selectedStatus != null) {
+        if (uiState.isStatusDetailLoading || selectedStatus != null) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
                 onDismissRequest = { viewModel.setSelectedStatusDetail(null) },
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(top = 48.dp),
                 sheetState = sheetState,
-                dragHandle = { BottomSheetDefaults.DragHandle() },
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                containerColor = Color.White
+                dragHandle = { FigmaDragHandle() },
+                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+                containerColor = Color.White,
+                contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
             ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Column(
+                if (uiState.isStatusDetailLoading || selectedStatus == null) {
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .padding(bottom = 28.dp)
+                            .height(260.dp)
+                            .padding(horizontal = 24.dp, vertical = 20.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
+                        AppLoader(message = "Loading status details...")
+                    }
+                } else {
+                    val detailVehicleSubtitle = remember(selectedStatus, uiState.userVehicles, uiState.selectedVehicleFilter) {
+                        getVehicleSubtitle(selectedStatus, uiState.userVehicles, uiState.selectedVehicleFilter)
+                    }
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Column(
                             modifier = Modifier
-                                .background(
-                                    when (selectedStatus.type.name) {
-                                        "Service" -> Color(0xFFEEF2FF)
-                                        "Alert" -> Color(0xFFFEF2F2)
-                                        "Insurance" -> Color(0xFFECFDF5)
-                                        else -> Color(0xFFF1F5F9)
-                                    },
-                                    RoundedCornerShape(8.dp)
-                                )
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .fillMaxWidth()
+                                .weight(1f, fill = false)
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 24.dp)
                         ) {
                             Text(
-                                text = selectedStatus.type.name,
-                                fontSize = 13.sp,
+                                text = selectedStatus.title,
+                                fontSize = 15.sp,
+                                letterSpacing = 0.3.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = when (selectedStatus.type.name) {
-                                    "Service" -> Color(0xFF6366F1)
-                                    "Alert" -> Color(0xFFEF4444)
-                                    "Insurance" -> Color(0xFF10B981)
-                                    else -> Color(0xFF64748B)
-                                }
+                                color = Color(0xFF1A232C)
                             )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = detailVehicleSubtitle,
+                                    fontSize = 12.sp,
+                                    lineHeight = 14.sp,
+                                    letterSpacing = 0.24.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color(0xFF607181)
+                                )
+                                Text(
+                                    text = selectedStatus.date,
+                                    fontSize = 12.sp,
+                                    lineHeight = 14.sp,
+                                    letterSpacing = 0.24.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color(0xFF607181)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            // Summary card matching Figma #F1F4FA surface and #D0DAED border
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFFF1F4FA), RoundedCornerShape(8.dp))
+                                    .border(1.dp, Color(0xFFD0DAED), RoundedCornerShape(8.dp))
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                StatusDetailSummaryRow(label = "Status Type", value = selectedStatus.type.name)
+                                StatusDetailSummaryRow(
+                                    label = "Status",
+                                    value = if (selectedStatus.status == 1) "Done" else "Pending"
+                                )
+                                StatusDetailSummaryRow(label = "Scheduled Date", value = selectedStatus.date)
+                                if (detailVehicleSubtitle.isNotBlank()) {
+                                    StatusDetailSummaryRow(label = "Vehicle", value = detailVehicleSubtitle)
+                                }
+                            }
+
+                            if (!selectedStatus.reminderTime.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(20.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Alarm Scheduled",
+                                        fontSize = 15.sp,
+                                        letterSpacing = 0.45.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF1A232C)
+                                    )
+                                    Text(
+                                        text = "Active",
+                                        fontSize = 13.sp,
+                                        letterSpacing = 0.26.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFF682BF7)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ClockReminderIcon(modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = selectedStatus.reminderTime,
+                                        fontSize = 14.sp,
+                                        lineHeight = 24.sp,
+                                        letterSpacing = 0.42.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color(0xFF1A232C)
+                                    )
+                                }
+                            }
+
+                            selectedStatus.description?.let { desc ->
+                                if (desc.overview.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(20.dp))
+                                    Text(
+                                        text = "Overview",
+                                        fontSize = 15.sp,
+                                        letterSpacing = 0.45.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF1A232C)
+                                    )
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(Color(0xFFF1F4FA), RoundedCornerShape(8.dp))
+                                            .border(1.dp, Color(0xFFD0DAED), RoundedCornerShape(8.dp))
+                                            .padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        desc.overview.forEach { item ->
+                                            StatusDetailSummaryRow(label = item.label, value = item.value)
+                                        }
+                                    }
+                                }
+
+                                desc.checklist?.let { checklist ->
+                                    if (checklist.items.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.height(20.dp))
+                                        Text(
+                                            text = checklist.title?.takeIf { it.isNotBlank() } ?: "Checklist",
+                                            fontSize = 15.sp,
+                                            letterSpacing = 0.45.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF1A232C)
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(Color(0xFFF6F2FF), RoundedCornerShape(8.dp))
+                                                .border(1.dp, Color(0xFFDCD0FF), RoundedCornerShape(8.dp))
+                                                .padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            checklist.items.filter { it.isNotBlank() }.forEach { point ->
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.Top
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .padding(top = 6.dp)
+                                                            .size(6.dp)
+                                                            .background(Color(0xFF682BF7), CircleShape)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(10.dp))
+                                                    Text(
+                                                        text = point.trim(),
+                                                        fontSize = 13.sp,
+                                                        lineHeight = 19.sp,
+                                                        color = Color(0xFF1A232C),
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                desc.importantChecklist?.let { important ->
+                                    if (important.items.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.height(20.dp))
+                                        Text(
+                                            text = important.title?.takeIf { it.isNotBlank() } ?: "Important Checklist",
+                                            fontSize = 15.sp,
+                                            letterSpacing = 0.45.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF1A232C)
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(Color(0xFFFFF8EE), RoundedCornerShape(8.dp))
+                                                .border(1.dp, Color(0xFFF2D4A6), RoundedCornerShape(8.dp))
+                                                .padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            important.items.filter { it.isNotBlank() }.forEach { point ->
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.Top
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .padding(top = 6.dp)
+                                                            .size(6.dp)
+                                                            .background(Color(0xFFE07A00), CircleShape)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(10.dp))
+                                                    Text(
+                                                        text = point.trim(),
+                                                        fontSize = 13.sp,
+                                                        lineHeight = 19.sp,
+                                                        color = Color(0xFF1A232C),
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                }
+                                            }
+                                            if (!important.note.isNullOrBlank()) {
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Text(
+                                                    text = important.note,
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 17.sp,
+                                                    color = Color(0xFF607181)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                desc.estimatedCost?.let { cost ->
+                                    if (cost.min != null || cost.max != null) {
+                                        Spacer(modifier = Modifier.height(20.dp))
+                                        Text(
+                                            text = cost.title?.takeIf { it.isNotBlank() } ?: "Estimated Cost",
+                                            fontSize = 15.sp,
+                                            letterSpacing = 0.45.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF1A232C)
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(Color(0xFFF1F4FA), RoundedCornerShape(8.dp))
+                                                .border(1.dp, Color(0xFFD0DAED), RoundedCornerShape(8.dp))
+                                                .padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            val currency = cost.currency?.takeIf { it.isNotBlank() } ?: "INR"
+                                            val rangeText = when {
+                                                cost.min != null && cost.max != null -> "$currency ${cost.min} - ${cost.max}"
+                                                cost.min != null -> "$currency ${cost.min}+"
+                                                else -> "$currency ${cost.max}"
+                                            }
+                                            Text(
+                                                text = rangeText,
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFF682BF7)
+                                            )
+                                            if (!cost.note.isNullOrBlank()) {
+                                                Text(
+                                                    text = cost.note,
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 17.sp,
+                                                    color = Color(0xFF607181)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(24.dp))
                         }
 
-                        Text(
-                            text = selectedStatus.date,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF64748B)
-                        )
+                        // Sticky Close footer bar matching Figma 20:1742
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color.White,
+                            shadowElevation = 6.dp
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(0.5.dp)
+                                        .background(Color(0xFFD3DAE0))
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                                    horizontalArrangement = if (selectedStatus.status != 1) {
+                                        Arrangement.spacedBy(12.dp)
+                                    } else {
+                                        Arrangement.End
+                                    },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    OutlinedButton(
+                                        onClick = { viewModel.setSelectedStatusDetail(null) },
+                                        enabled = !uiState.isUpdatingStatus,
+                                        modifier = if (selectedStatus.status != 1) {
+                                            Modifier
+                                                .weight(1f)
+                                                .height(48.dp)
+                                        } else {
+                                            Modifier
+                                                .width(138.dp)
+                                                .height(48.dp)
+                                        },
+                                        shape = RoundedCornerShape(30.dp),
+                                        border = BorderStroke(1.dp, Color(0xFF607181)),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = Color(0xFFFEFEFE),
+                                            contentColor = Color(0xFF1A232C)
+                                        )
+                                    ) {
+                                        Text(
+                                            text = "Close",
+                                            fontSize = 16.sp,
+                                            lineHeight = 24.sp,
+                                            letterSpacing = 0.32.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+
+                                    if (selectedStatus.status != 1) {
+                                        Button(
+                                            onClick = { viewModel.markSelectedStatusAsCompleted() },
+                                            enabled = !uiState.isUpdatingStatus,
+                                            modifier = Modifier
+                                                .weight(1.35f)
+                                                .height(48.dp),
+                                            shape = RoundedCornerShape(30.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = Color(0xFF682BF7),
+                                                contentColor = Color.White
+                                            )
+                                        ) {
+                                            if (uiState.isUpdatingStatus) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(18.dp),
+                                                    color = Color.White,
+                                                    strokeWidth = 2.dp
+                                                )
+                                            } else {
+                                                Text(
+                                                    text = "Mark as Completed",
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 20.sp,
+                                                    letterSpacing = 0.28.sp,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Text(
-                        text = selectedStatus.title,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
+                    BaseToastHost(
+                        viewModel = viewModel,
+                        modifier = Modifier.matchParentSize(),
+                        fillParent = false
                     )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Button(
-                        onClick = { viewModel.setSelectedStatusDetail(null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        shape = RoundedCornerShape(26.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF6366F1),
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            text = "Close Details",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
                 }
-
-                BaseToastHost(
-                    viewModel = viewModel,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                )
+                }
             }
         }
-    }
 
         // "Add New Info" Modal Bottom Sheet
         if (uiState.isAddStatusSheetOpen) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
                 onDismissRequest = { viewModel.setAddStatusSheetOpen(false) },
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(top = 48.dp),
                 sheetState = sheetState,
-                dragHandle = { BottomSheetDefaults.DragHandle() },
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                containerColor = Color.White
+                dragHandle = { FigmaDragHandle() },
+                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+                containerColor = Color.White,
+                contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.88f)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 24.dp)
-                            .padding(bottom = 24.dp)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp)
+                        ) {
                     Text(
                         text = "Add New Info",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
+                        fontSize = 16.sp,
+                        letterSpacing = 0.32.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF1A232C)
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -859,49 +1045,52 @@ fun VehicleStatusScreen(
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
                                 text = "Date",
-                                fontSize = 14.sp,
+                                fontSize = 13.sp,
+                                letterSpacing = 0.26.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color(0xFF475569)
+                                color = Color(0xFF1A232C)
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             OutlinedTextField(
                                 value = uiState.infoDate,
                                 onValueChange = { viewModel.onInfoDateChange(it) },
                                 readOnly = true,
                                 enabled = true,
+                                textStyle = LocalTextStyle.current.copy(
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    letterSpacing = 0.42.sp,
+                                    fontWeight = FontWeight.Medium
+                                ),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { viewModel.setInfoDatePickerOpen(true) },
-                                placeholder = { Text(text = "Select Info Date", color = Color(0xFF94A3B8)) },
+                                placeholder = {
+                                    Text(
+                                        text = "Select Info Date",
+                                        fontSize = 14.sp,
+                                        lineHeight = 20.sp,
+                                        letterSpacing = 0.42.sp,
+                                        color = Color(0xFF1A232C).copy(alpha = 0.4f)
+                                    )
+                                },
                                 trailingIcon = {
                                     IconButton(onClick = { viewModel.setInfoDatePickerOpen(true) }) {
-                                        Canvas(modifier = Modifier.size(20.dp)) {
-                                            val rectPath = Path().apply {
-                                                moveTo(size.width * 0.15f, size.height * 0.25f)
-                                                lineTo(size.width * 0.85f, size.height * 0.25f)
-                                                lineTo(size.width * 0.85f, size.height * 0.85f)
-                                                lineTo(size.width * 0.15f, size.height * 0.85f)
-                                                close()
-                                            }
-                                            drawPath(
-                                                path = rectPath,
-                                                color = Color(0xFF64748B),
-                                                style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                            )
-                                            drawLine(Color(0xFF64748B), Offset(size.width * 0.15f, size.height * 0.45f), Offset(size.width * 0.85f, size.height * 0.45f), strokeWidth = 1.5.dp.toPx())
-                                            drawLine(Color(0xFF64748B), Offset(size.width * 0.35f, size.height * 0.15f), Offset(size.width * 0.35f, size.height * 0.3f), strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round)
-                                            drawLine(Color(0xFF64748B), Offset(size.width * 0.65f, size.height * 0.15f), Offset(size.width * 0.65f, size.height * 0.3f), strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round)
-                                        }
+                                        Image(
+                                            painter = painterResource(Res.drawable.ic_calendar),
+                                            contentDescription = "Pick Date",
+                                            modifier = Modifier.size(20.dp)
+                                        )
                                     }
                                 },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF6366F1),
-                                    unfocusedBorderColor = Color(0xFFCBD5E1),
+                                    focusedBorderColor = Color(0xFF682BF7),
+                                    unfocusedBorderColor = Color(0xFFC5C6CC),
                                     focusedContainerColor = Color.White,
                                     unfocusedContainerColor = Color.White,
-                                    focusedTextColor = Color(0xFF1E293B),
-                                    unfocusedTextColor = Color(0xFF1E293B)
+                                    focusedTextColor = Color(0xFF1A232C),
+                                    unfocusedTextColor = Color(0xFF1A232C)
                                 )
                             )
                         }
@@ -917,111 +1106,56 @@ fun VehicleStatusScreen(
 
                         // Cycle Pill Selection (Initial selection is "Ones")
 
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = "Cycle",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color(0xFF475569)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                uiState.cycleOptions.forEach { cycle ->
-                                    val isSelected = cycle == uiState.selectedCycle
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(20.dp))
-                                            .background(if (isSelected) Color(0xFF6366F1) else Color(0xFFF1F5F9))
-                                            .clickable { viewModel.onCycleSelected(cycle) }
-                                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = cycle,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (isSelected) Color.White else Color(0xFF1E293B)
-                                        )
-                                    }
-                                }
-                            }
+//                        Column(modifier = Modifier.fillMaxWidth()) {
+//                            Text(
+//                                text = "Cycle",
+//                                fontSize = 13.sp,
+//                                letterSpacing = 0.26.sp,
+//                                fontWeight = FontWeight.Medium,
+//                                color = Color(0xFF1A232C)
+//                            )
+//                            Spacer(modifier = Modifier.height(8.dp))
+//                            Row(
+//                                modifier = Modifier
+//                                    .fillMaxWidth()
+//                                    .horizontalScroll(rememberScrollState()),
+//                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+//                                verticalAlignment = Alignment.CenterVertically
+//                            ) {
+//                                uiState.cycleOptions.forEach { cycle ->
+//                                    val isSelected = cycle == uiState.selectedCycle
+//                                    Box(
+//                                        modifier = Modifier
+//                                            .clip(RoundedCornerShape(20.dp))
+//                                            .background(if (isSelected) Color(0xFF682BF7) else Color(0xFFF3F5F3))
+//                                            .clickable { viewModel.onCycleSelected(cycle) }
+//                                            .padding(horizontal = 16.dp, vertical = 10.dp),
+//                                        contentAlignment = Alignment.Center
+//                                    ) {
+//                                        Text(
+//                                            text = cycle,
+//                                            fontSize = 14.sp,
+//                                            fontWeight = FontWeight.SemiBold,
+//                                            color = if (isSelected) Color.White else Color(0xFF1A232C)
+//                                        )
+//                                    }
+//                                }
+//                            }
+//                        }
                         }
                     }
 
-
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(Color(0xFFE2E8F0))
+                    SheetFooterBar(
+                        actionLabel = "Create",
+                        onBack = { viewModel.setAddStatusSheetOpen(false) },
+                        onAction = { viewModel.submitStatus() }
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Bottom Action Row matching screenshot: < Back and Create
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .clickable { viewModel.setAddStatusSheetOpen(false) }
-                                .padding(vertical = 8.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Canvas(modifier = Modifier.size(16.dp)) {
-                                val arrow = Path().apply {
-                                    moveTo(size.width * 0.65f, size.height * 0.2f)
-                                    lineTo(size.width * 0.35f, size.height * 0.5f)
-                                    lineTo(size.width * 0.65f, size.height * 0.8f)
-                                }
-                                drawPath(
-                                    path = arrow,
-                                    color = Color(0xFF1E293B),
-                                    style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Back",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1E293B)
-                            )
-                        }
-
-                        Button(
-                            onClick = { viewModel.submitStatus() },
-                            modifier = Modifier
-                                .height(52.dp)
-                                .width(160.dp),
-                            shape = RoundedCornerShape(26.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF6366F1),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(
-                                text = "Create",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
                 }
 
                 BaseToastHost(
                     viewModel = viewModel,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .align(Alignment.BottomCenter)
+                    modifier = Modifier.matchParentSize(),
+                    fillParent = false
                 )
             }
         }
@@ -1070,7 +1204,33 @@ fun VehicleStatusScreen(
 }
 
 
-val PrimaryPurple = Color(0xFF5E17EB)
+val PrimaryPurple = Color(0xFF682BF7)
+private val TimelineBarColor = Color(0xFFCBD5E1)
+
+/**
+ * Renders the 26.dp timeline track with a continuous 8.dp vertical gray bar
+ * and optional overlay content (such as the event dot or today marker badge).
+ */
+@Composable
+private fun TimelineBarTrack(
+    contentAlignment: Alignment = Alignment.TopCenter,
+    overlay: @Composable BoxScope.() -> Unit = {}
+) {
+    Box(
+        modifier = Modifier
+            .width(26.dp)
+            .fillMaxHeight(),
+        contentAlignment = contentAlignment
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(8.dp)
+                .background(TimelineBarColor)
+        )
+        overlay()
+    }
+}
 
 /**
  * Centered Month Separator line matching screenshot (e.g. February 2025)
@@ -1081,36 +1241,10 @@ fun MonthHeaderDivider(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .padding(vertical = 12.dp),
+        modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        // Continuous vertical 8.dp bar in the background
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-        ) {
-            Box(modifier = Modifier.width(60.dp))
-            Spacer(modifier = Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .width(26.dp)
-                    .fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .width(8.dp)
-                        .background(Color(0xFFCBD5E1))
-                )
-            }
-        }
-
-        // Horizontal subtle divider line
+        // Horizontal subtle divider line (drawn behind vertical bar and pill)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1119,18 +1253,30 @@ fun MonthHeaderDivider(
                 .background(Color(0xFFE2E8F0))
         )
 
-        // Centered Month Pill Badge
+        // Continuous vertical 8.dp bar spanning the full item height so it never breaks
+        Row(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(horizontal = 20.dp)
+        ) {
+            Box(modifier = Modifier.width(60.dp))
+            Spacer(modifier = Modifier.width(10.dp))
+            TimelineBarTrack()
+        }
+
+        // Centered Month Pill Badge matching Figma 20:988 (#EFEFF5, 18.dp radius, no border)
         Box(
             modifier = Modifier
-                .background(Color(0xFFF8FAFC), RoundedCornerShape(12.dp))
-                .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 6.dp)
+                .padding(vertical = 10.dp)
+                .background(Color(0xFFEFEFF5), RoundedCornerShape(18.dp))
+                .padding(horizontal = 14.dp, vertical = 4.dp)
         ) {
             Text(
                 text = monthName,
-                color = Color(0xFF64748B),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
+                fontFamily = getInterFontFamily(),
+                color = Color(0xFF1A232C),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
             )
         }
     }
@@ -1149,8 +1295,7 @@ fun TodayMarkerRow(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .padding(horizontal = 20.dp)
-            .padding(vertical = 6.dp),
+            .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left Column: Blank (aligns with 60.dp date column)
@@ -1158,41 +1303,22 @@ fun TodayMarkerRow(
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        // Center Column: Continuous 8.dp bar with centered 26.dp purple circle and white down chevron
-        Box(
-            modifier = Modifier
-                .width(26.dp)
-                .fillMaxHeight(),
-            contentAlignment = Alignment.Center
-        ) {
+        // Center Column: Continuous 8.dp bar with Figma Today Marker circle + white pointer
+        TimelineBarTrack(contentAlignment = Alignment.Center) {
             Box(
                 modifier = Modifier
-                    .fillMaxHeight()
-                    .width(8.dp)
-                    .background(Color(0xFFCBD5E1))
-            )
-            Box(
-                modifier = Modifier
-                    .size(26.dp)
-                    .background(PrimaryPurple, CircleShape),
+                    .padding(vertical = 6.dp)
+                    .size(30.dp)
+                    .shadow(4.dp, CircleShape)
+                    .background(PrimaryPurple, CircleShape)
+                    .border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Canvas(modifier = Modifier.size(12.dp)) {
-                    val path = Path().apply {
-                        moveTo(size.width * 0.25f, size.height * 0.35f)
-                        lineTo(size.width * 0.5f, size.height * 0.68f)
-                        lineTo(size.width * 0.75f, size.height * 0.35f)
-                    }
-                    drawPath(
-                        path = path,
-                        color = Color.White,
-                        style = Stroke(
-                            width = 2.dp.toPx(),
-                            cap = StrokeCap.Round,
-                            join = StrokeJoin.Round
-                        )
-                    )
-                }
+                Image(
+                    painter = painterResource(Res.drawable.ic_today_marker_pointer),
+                    contentDescription = "Today",
+                    modifier = Modifier.size(16.dp)
+                )
             }
         }
 
@@ -1201,9 +1327,49 @@ fun TodayMarkerRow(
         // Right side: Today's date in purple
         Text(
             text = getTodayMarkerText(dateString),
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-            color = PrimaryPurple
+            fontFamily = getInterFontFamily(),
+            fontSize = 13.sp,
+            letterSpacing = (-0.26).sp,
+            fontWeight = FontWeight.SemiBold,
+            color = PrimaryPurple,
+            modifier = Modifier.padding(vertical = 6.dp)
+        )
+    }
+}
+
+/**
+ * Collapse action row shown beneath an expanded multi-event date group while keeping the vertical bar continuous.
+ */
+@Composable
+fun TimelineCollapseRow(
+    onCollapse: () -> Unit,
+    rowBackgroundColor: Color = Color.Transparent,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .background(rowBackgroundColor)
+            .clickable { onCollapse() }
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.width(60.dp))
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        TimelineBarTrack(contentAlignment = Alignment.Center)
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Text(
+            text = "Hide",
+            color = PrimaryPurple,
+            fontSize = 14.sp,
+            letterSpacing = 0.42.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(bottom = 12.dp)
         )
     }
 }
@@ -1235,27 +1401,17 @@ fun TimelineGroupRow(
         ) {
             Text(
                 text = getTimelineDayMonth(date),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1E293B)
+                fontSize = 14.sp,
+                letterSpacing = 0.28.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF1A232C)
             )
         }
 
         Spacer(modifier = Modifier.width(10.dp))
 
         // Center: continuous 8.dp bar with white 5.dp dot
-        Box(
-            modifier = Modifier
-                .width(26.dp)
-                .fillMaxHeight(),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(8.dp)
-                    .background(Color(0xFFCBD5E1))
-            )
+        TimelineBarTrack(contentAlignment = Alignment.TopCenter) {
             Box(
                 modifier = Modifier
                     .padding(top = 16.dp)
@@ -1273,14 +1429,9 @@ fun TimelineGroupRow(
                 .padding(top = 8.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Days offset
+            // Days offset / Done / Pending badge
             Box(modifier = Modifier.width(72.dp)) {
-                Text(
-                    text = daysOffset,
-                    color = Color(0xFF64748B),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Normal
-                )
+                StatusBadgeOrOffset(isDone = isDone, daysOffset = daysOffset)
             }
 
             // View All [2] (Right-aligned)
@@ -1293,7 +1444,8 @@ fun TimelineGroupRow(
                     text = "View All",
                     color = PrimaryPurple,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
+                    letterSpacing = 0.42.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Box(
@@ -1304,9 +1456,11 @@ fun TimelineGroupRow(
                 ) {
                     Text(
                         text = "${statuses.size}",
+                        fontFamily = getInterFontFamily(),
                         color = Color.White,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
+                        lineHeight = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -1326,12 +1480,15 @@ fun TimelineEventRow(
     isDone: Boolean,
     daysOffset: String,
     vehicleSubtitle: String,
+    subIndexLabel: String? = null,
+    rowBackgroundColor: Color = Color.Transparent,
     onStatusClick: (VehicleStatus) -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
+            .background(rowBackgroundColor)
             .clickable { onStatusClick(status) }
             .padding(horizontal = 20.dp)
     ) {
@@ -1345,9 +1502,10 @@ fun TimelineEventRow(
             if (displayDate.isNotBlank()) {
                 Text(
                     text = getTimelineDayMonth(displayDate),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B)
+                    fontSize = 14.sp,
+                    letterSpacing = 0.28.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF1A232C)
                 )
             }
         }
@@ -1355,18 +1513,7 @@ fun TimelineEventRow(
         Spacer(modifier = Modifier.width(10.dp))
 
         // Center: continuous 8.dp bar with white 5.dp dot
-        Box(
-            modifier = Modifier
-                .width(26.dp)
-                .fillMaxHeight(),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(8.dp)
-                    .background(Color(0xFFCBD5E1))
-            )
+        TimelineBarTrack(contentAlignment = Alignment.TopCenter) {
             Box(
                 modifier = Modifier
                     .padding(top = 16.dp)
@@ -1384,50 +1531,24 @@ fun TimelineEventRow(
                 .padding(top = 8.dp, bottom = 16.dp),
             verticalAlignment = Alignment.Top
         ) {
-            // Days offset / Status (Left part of right column)
+            // Days offset / Status / Expanded Index (# 01)
             Box(
                 modifier = Modifier.width(72.dp)
             ) {
-                if (isDone) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(16.dp)
-                                .background(Color(0xFF16A34A), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Canvas(modifier = Modifier.size(9.dp)) {
-                                val path = Path().apply {
-                                    moveTo(size.width * 0.2f, size.height * 0.5f)
-                                    lineTo(size.width * 0.45f, size.height * 0.8f)
-                                    lineTo(size.width * 0.85f, size.height * 0.2f)
-                                }
-                                drawPath(
-                                    path = path,
-                                    color = Color.White,
-                                    style = Stroke(
-                                        width = 1.8.dp.toPx(),
-                                        cap = StrokeCap.Round,
-                                        join = StrokeJoin.Round
-                                    )
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(5.dp))
+                if (subIndexLabel != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "Done",
-                            color = Color(0xFF16A34A),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
+                            text = subIndexLabel,
+                            fontFamily = getInterFontFamily(),
+                            color = Color(0xFF71727A),
+                            fontSize = 12.sp,
+                            letterSpacing = (-0.24).sp,
+                            fontWeight = FontWeight.Medium
                         )
+                        StatusBadgeOrOffset(isDone = isDone, daysOffset = daysOffset, compact = true)
                     }
-                } else if (daysOffset.isNotBlank()) {
-                    Text(
-                        text = daysOffset,
-                        color = Color(0xFF64748B),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Normal
-                    )
+                } else {
+                    StatusBadgeOrOffset(isDone = isDone, daysOffset = daysOffset)
                 }
             }
 
@@ -1439,8 +1560,10 @@ fun TimelineEventRow(
                 Text(
                     text = status.title,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B),
+                    letterSpacing = 0.42.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 19.sp,
+                    color = Color(0xFF1A232C),
                     textAlign = TextAlign.End
                 )
 
@@ -1448,8 +1571,11 @@ fun TimelineEventRow(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = vehicleSubtitle,
-                        fontSize = 12.sp,
-                        color = Color(0xFF64748B),
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                        letterSpacing = 0.22.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF607181),
                         textAlign = TextAlign.End
                     )
                 }
@@ -1462,8 +1588,11 @@ fun TimelineEventRow(
                     ) {
                         Text(
                             text = status.reminderTime,
-                            fontSize = 11.sp,
-                            color = Color(0xFF64748B)
+                            fontSize = 10.sp,
+                            lineHeight = 14.sp,
+                            letterSpacing = 0.2.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = Color(0xFF607181)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         ClockReminderIcon()
@@ -1475,28 +1604,67 @@ fun TimelineEventRow(
 }
 
 @Composable
-fun ClockReminderIcon(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(12.dp)) {
-        val color = Color(0xFF94A3B8)
-        val stroke = 1.3.dp.toPx()
-        drawCircle(color, radius = size.minDimension * 0.45f, style = Stroke(width = stroke))
-        // hour hand
-        drawLine(
-            color = color,
-            start = center,
-            end = Offset(center.x, center.y - size.height * 0.25f),
-            strokeWidth = stroke,
-            cap = StrokeCap.Round
-        )
-        // minute hand
-        drawLine(
-            color = color,
-            start = center,
-            end = Offset(center.x + size.width * 0.2f, center.y),
-            strokeWidth = stroke,
-            cap = StrokeCap.Round
+private fun StatusBadgeOrOffset(
+    isDone: Boolean,
+    daysOffset: String,
+    compact: Boolean = false
+) {
+    val iconSize = if (compact) 12.dp else 13.dp
+    val badgeFontSize = if (compact) 12.sp else 13.sp
+    if (isDone) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painter = painterResource(Res.drawable.ic_done_check),
+                contentDescription = "Done",
+                modifier = Modifier.size(iconSize)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = "Done",
+                fontFamily = getInterFontFamily(),
+                color = Color(0xFF00A63A),
+                fontSize = badgeFontSize,
+                letterSpacing = (-0.13).sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    } else if (daysOffset == "Pending") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painter = painterResource(Res.drawable.ic_alarm_clock),
+                contentDescription = "Pending",
+                modifier = Modifier.size(iconSize),
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFE07A00))
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = "Pending",
+                fontFamily = getInterFontFamily(),
+                color = Color(0xFFE07A00),
+                fontSize = badgeFontSize,
+                letterSpacing = (-0.13).sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    } else if (daysOffset.isNotBlank()) {
+        Text(
+            text = daysOffset,
+            fontFamily = getInterFontFamily(),
+            color = Color(0xFF71727A),
+            fontSize = 12.sp,
+            letterSpacing = (-0.24).sp,
+            fontWeight = FontWeight.Medium
         )
     }
+}
+
+@Composable
+fun ClockReminderIcon(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(Res.drawable.ic_alarm_clock),
+        contentDescription = "Reminder",
+        modifier = modifier.size(12.dp)
+    )
 }
 
 fun getVehicleSubtitle(
@@ -1527,4 +1695,123 @@ fun getVehicleSubtitle(
         return "${v.brand.name} ${v.vehicleModel.name}".trim()
     }
     return "Swift VXI Hatchback"
+}
+
+@Composable
+private fun SelectionRadioCircle(
+    isSelected: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Image(
+        painter = painterResource(
+            if (isSelected) Res.drawable.ic_radio_checked else Res.drawable.ic_radio_unchecked
+        ),
+        contentDescription = if (isSelected) "Selected" else "Unselected",
+        modifier = modifier.size(20.dp)
+    )
+}
+
+@Composable
+private fun SheetFooterBar(
+    actionLabel: String,
+    onBack: () -> Unit,
+    onAction: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = Color.White,
+        shadowElevation = 6.dp
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(0.5.dp)
+                    .background(Color(0xFFD3DAE0))
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clickable { onBack() }
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(Res.drawable.ic_chevron_left_figma),
+                        contentDescription = "Back",
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Back",
+                        fontSize = 16.sp,
+                        letterSpacing = 0.32.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF1A232C)
+                    )
+                }
+
+                Button(
+                    onClick = onAction,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .width(166.dp),
+                    shape = RoundedCornerShape(30.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF682BF7),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(
+                        text = actionLabel,
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        letterSpacing = 0.32.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusDetailSummaryRow(
+    label: String,
+    value: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            letterSpacing = 0.26.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(0xFF607181),
+            modifier = Modifier.width(120.dp)
+        )
+        Text(
+            text = ":",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(0xFF607181),
+            modifier = Modifier.padding(end = 10.dp)
+        )
+        Text(
+            text = value,
+            fontSize = 13.sp,
+            letterSpacing = 0.26.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(0xFF1A232C),
+            modifier = Modifier.weight(1f)
+        )
+    }
 }

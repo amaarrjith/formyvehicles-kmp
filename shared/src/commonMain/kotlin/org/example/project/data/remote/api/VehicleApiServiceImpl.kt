@@ -4,12 +4,16 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import org.example.project.UpdateVehicleInfoStatusRequest
+import org.example.project.UpdateVehicleInfoStatusResponse
+import org.example.project.VehicleStatus
 import org.example.project.VehicleStatusRequest
 import org.example.project.VehicleStatusResponse
 import org.example.project.data.model.AddVehicleInfoRequest
 import org.example.project.data.model.AddVehicleInfoResponse
 import org.example.project.data.model.VehicleBrand
 import org.example.project.data.model.VehicleBrandRequest
+import org.example.project.data.model.VehicleInfoTypeModel
 import org.example.project.data.model.VehicleInfoTypesResponse
 import org.example.project.data.model.VehicleModel
 import org.example.project.data.model.VehicleModelRequest
@@ -45,13 +49,25 @@ class VehicleApiServiceImpl(
         }
     }
 
-    override suspend fun getVehicleInfoTypes(): NetworkResult<VehicleInfoTypesResponse> = safeApiCall {
+    override suspend fun getVehicleInfoTypes(): NetworkResult<List<VehicleInfoTypeModel>> = safeApiCall {
         httpClient.get(ApiEndpoints.VEHICLE_INFO_TYPES)
     }
 
     override suspend fun getVehicleStatuses(request: VehicleStatusRequest): NetworkResult<VehicleStatusResponse> = safeApiCall {
         httpClient.get(ApiEndpoints.VEHICLE_INFO_LIST) {
             request.id?.let { parameter("id", it) }
+        }
+    }
+
+    override suspend fun getVehicleStatusDetails(id: Int): NetworkResult<VehicleStatus> = safeApiCall {
+        httpClient.get(ApiEndpoints.VEHICLE_INFO_DETAILS) {
+            parameter("id", id)
+        }
+    }
+
+    override suspend fun updateVehicleInfoStatus(request: UpdateVehicleInfoStatusRequest): NetworkResult<UpdateVehicleInfoStatusResponse> = safeApiCall {
+        httpClient.post(ApiEndpoints.UPDATE_VEHICLE_INFO_STATUS) {
+            jsonBody(request)
         }
     }
 }

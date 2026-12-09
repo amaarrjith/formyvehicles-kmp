@@ -1,6 +1,6 @@
 package org.example.project
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,15 +19,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.ic_notification_bell
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Notifications Listing Screen displaying an empty notification state.
@@ -62,9 +62,11 @@ fun NotificationsScreen(
 
         Text(
             text = "Notifications",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1E293B)
+            fontSize = 26.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 32.sp,
+            letterSpacing = 0.26.sp,
+            color = Color(0xFF1A232C)
         )
 
         // Empty Notification Content
@@ -86,39 +88,22 @@ fun NotificationsScreen(
                         .background(Color(0xFFEEF2FF), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Canvas(modifier = Modifier.size(48.dp)) {
-                        val bellPath = Path().apply {
-                            moveTo(size.width * 0.5f, size.height * 0.1f)
-                            quadraticTo(size.width * 0.75f, size.height * 0.15f, size.width * 0.8f, size.height * 0.5f)
-                            lineTo(size.width * 0.9f, size.height * 0.75f)
-                            lineTo(size.width * 0.1f, size.height * 0.75f)
-                            lineTo(size.width * 0.2f, size.height * 0.5f)
-                            quadraticTo(size.width * 0.25f, size.height * 0.15f, size.width * 0.5f, size.height * 0.1f)
-                        }
-                        drawPath(
-                            path = bellPath,
-                            color = Color(0xFF6366F1),
-                            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                        )
-                        drawArc(
-                            color = Color(0xFF6366F1),
-                            startAngle = 0f,
-                            sweepAngle = 180f,
-                            useCenter = false,
-                            topLeft = Offset(size.width * 0.4f, size.height * 0.75f),
-                            size = androidx.compose.ui.geometry.Size(size.width * 0.2f, size.height * 0.18f),
-                            style = Stroke(width = 3.dp.toPx())
-                        )
-                    }
+                    Image(
+                        painter = painterResource(Res.drawable.ic_notification_bell),
+                        contentDescription = "Notifications",
+                        colorFilter = ColorFilter.tint(Color(0xFF682BF7)),
+                        modifier = Modifier.size(48.dp)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
                     text = "No Notifications Yet",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 26.sp,
+                    color = Color(0xFF1A232C),
                     textAlign = TextAlign.Center
                 )
 
@@ -126,10 +111,11 @@ fun NotificationsScreen(
 
                 Text(
                     text = "We'll notify you when there are important updates regarding your vehicles, service reminders, or security alerts.",
-                    fontSize = 15.sp,
-                    color = Color(0xFF64748B),
+                    fontSize = 14.sp,
+                    letterSpacing = 0.28.sp,
+                    color = Color(0xFF607181),
                     textAlign = TextAlign.Center,
-                    lineHeight = 22.sp
+                    lineHeight = 20.sp
                 )
             }
         }

@@ -3,7 +3,7 @@ package org.example.project
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,11 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.onGloballyPositioned
+import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.ic_checkbox_check
+import formyvehiclesai.shared.generated.resources.ic_chevron_down_field
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.SpanStyle
@@ -105,9 +106,10 @@ fun <T> AppDropdown(
 
         Text(
             text = labelText,
-            fontSize = 14.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
-            color = Color(0xFF1E293B)
+            letterSpacing = 0.26.sp,
+            color = Color(0xFF1A232C)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -119,22 +121,22 @@ fun <T> AppDropdown(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(48.dp)
                     .onGloballyPositioned { coordinates ->
                         triggerWidthDp = with(density) { coordinates.size.width.toDp() }
                     }
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(if (isInteractive) Color.White else Color(0xFFF8FAFC))
                     .border(
                         border = BorderStroke(
-                            width = 1.dp,
+                            width = if (expanded) 1.5.dp else 1.dp,
                             color = when {
-                                !isInteractive -> Color(0xFFE2E8F0)
-                                expanded -> Color(0xFF6366F1)
-                                else -> Color(0xFFE2E8F0)
+                                !isInteractive -> Color(0xFFC5C6CC)
+                                expanded -> Color(0xFF682BF7)
+                                else -> Color(0xFFC5C6CC)
                             }
                         ),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(10.dp)
                     )
                     .clickable(enabled = isInteractive) {
                         focusManager.clearFocus()
@@ -150,13 +152,15 @@ fun <T> AppDropdown(
                         value.isNotEmpty() -> value
                         else -> placeholder
                     },
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Normal,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    letterSpacing = 0.42.sp,
+                    fontWeight = if (value.isNotEmpty() && !isLoading) FontWeight.Medium else FontWeight.Normal,
                     color = when {
-                        isLoading -> Color(0xFF6366F1)
-                        !isInteractive -> Color(0xFF94A3B8)
-                        value.isNotEmpty() -> Color(0xFF1E293B)
-                        else -> Color(0xFF94A3B8)
+                        isLoading -> Color(0xFF682BF7)
+                        !isInteractive -> Color(0xFF1A232C).copy(alpha = 0.4f)
+                        value.isNotEmpty() -> Color(0xFF1A232C)
+                        else -> Color(0xFF1A232C).copy(alpha = 0.4f)
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -172,27 +176,16 @@ fun <T> AppDropdown(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Canvas(
+                    Image(
+                        painter = painterResource(Res.drawable.ic_chevron_down_field),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(
+                            if (isInteractive) Color(0xFF1A232C) else Color(0xFF94A3B8)
+                        ),
                         modifier = Modifier
                             .size(16.dp)
                             .rotate(rotationAngle)
-                    ) {
-                        val path = Path().apply {
-                            moveTo(size.width * 0.2f, size.height * 0.38f)
-                            lineTo(size.width * 0.5f, size.height * 0.68f)
-                            lineTo(size.width * 0.8f, size.height * 0.38f)
-                        }
-
-                        drawPath(
-                            path = path,
-                            color = if (isInteractive) Color(0xFF1E293B) else Color(0xFF94A3B8),
-                            style = Stroke(
-                                width = 1.8.dp.toPx(),
-                                cap = StrokeCap.Round,
-                                join = StrokeJoin.Round
-                            )
-                        )
-                    }
+                    )
                 }
             }
 
@@ -248,9 +241,10 @@ fun <T> AppDropdown(
                                 ) {
                                     Text(
                                         text = optionLabel,
-                                        fontSize = 15.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) Color(0xFF6366F1) else Color(0xFF334155),
+                                        fontSize = 14.sp,
+                                        letterSpacing = 0.42.sp,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                        color = if (isSelected) Color(0xFF682BF7) else Color(0xFF1A232C),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
@@ -258,25 +252,12 @@ fun <T> AppDropdown(
 
                                     if (isSelected) {
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Canvas(
-                                            modifier = Modifier.size(16.dp)
-                                        ) {
-                                            val checkPath = Path().apply {
-                                                moveTo(size.width * 0.2f, size.height * 0.5f)
-                                                lineTo(size.width * 0.45f, size.height * 0.75f)
-                                                lineTo(size.width * 0.85f, size.height * 0.25f)
-                                            }
-
-                                            drawPath(
-                                                path = checkPath,
-                                                color = Color(0xFF6366F1),
-                                                style = Stroke(
-                                                    width = 2.5.dp.toPx(),
-                                                    cap = StrokeCap.Round,
-                                                    join = StrokeJoin.Round
-                                                )
-                                            )
-                                        }
+                                        Image(
+                                            painter = painterResource(Res.drawable.ic_checkbox_check),
+                                            contentDescription = "Selected",
+                                            colorFilter = ColorFilter.tint(Color(0xFF682BF7)),
+                                            modifier = Modifier.size(14.dp)
+                                        )
                                     }
                                 }
                             },

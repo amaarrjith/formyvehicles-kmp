@@ -4,10 +4,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import formyvehiclesai.shared.generated.resources.Res
 import formyvehiclesai.shared.generated.resources.poppins_regular
@@ -28,31 +31,32 @@ import formyvehiclesai.shared.generated.resources.plus_jakarta_sans_semibold
 import formyvehiclesai.shared.generated.resources.plus_jakarta_sans_bold
 
 val LightAppColorScheme = lightColorScheme(
-    primary = Color(0xFF6366F1), // Indigo
+    primary = Color(0xFF682BF7), // Figma Brand Purple
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFEEF2FF),
-    onPrimaryContainer = Color(0xFF4F46E5),
-    secondary = Color(0xFF64748B),
+    primaryContainer = Color(0xFFF0EEFF),
+    onPrimaryContainer = Color(0xFF682BF7),
+    secondary = Color(0xFF607181),
     onSecondary = Color.White,
     background = Color.White,
-    onBackground = Color(0xFF1E293B),
+    onBackground = Color(0xFF1A232C),
     surface = Color.White,
-    onSurface = Color(0xFF1E293B),
+    onSurface = Color(0xFF1A232C),
     surfaceVariant = Color(0xFFF8FAFC),
-    onSurfaceVariant = Color(0xFF64748B),
+    onSurfaceVariant = Color(0xFF607181),
     surfaceTint = Color.Transparent, // Disables default Material 3 pink/purple surface tinting
-    outline = Color(0xFFE2E8F0),
-    outlineVariant = Color(0xFFCBD5E1)
+    outline = Color(0xFFC5C6CC),
+    outlineVariant = Color(0xFFE2E8F0)
 )
 
 @Composable
 fun getPlusJakartaSansFontFamily(): FontFamily {
-    return FontFamily(
-        Font(Res.font.plus_jakarta_sans_regular, weight = FontWeight.Normal, style = FontStyle.Normal),
-        Font(Res.font.plus_jakarta_sans_medium, weight = FontWeight.Medium, style = FontStyle.Normal),
-        Font(Res.font.plus_jakarta_sans_semibold, weight = FontWeight.SemiBold, style = FontStyle.Normal),
-        Font(Res.font.plus_jakarta_sans_bold, weight = FontWeight.Bold, style = FontStyle.Normal)
-    )
+    val regular = Font(Res.font.plus_jakarta_sans_regular, weight = FontWeight.Normal, style = FontStyle.Normal)
+    val medium = Font(Res.font.plus_jakarta_sans_medium, weight = FontWeight.Medium, style = FontStyle.Normal)
+    val semibold = Font(Res.font.plus_jakarta_sans_semibold, weight = FontWeight.SemiBold, style = FontStyle.Normal)
+    val bold = Font(Res.font.plus_jakarta_sans_bold, weight = FontWeight.Bold, style = FontStyle.Normal)
+    return remember(regular, medium, semibold, bold) {
+        FontFamily(regular, medium, semibold, bold)
+    }
 }
 
 @Composable
@@ -62,42 +66,61 @@ fun getJakartaSansFontFamily(): FontFamily {
 
 @Composable
 fun getPoppinsFontFamily(): FontFamily {
-    return getPlusJakartaSansFontFamily()
+    val regular = Font(Res.font.poppins_regular, weight = FontWeight.Normal, style = FontStyle.Normal)
+    val medium = Font(Res.font.poppins_medium, weight = FontWeight.Medium, style = FontStyle.Normal)
+    val semibold = Font(Res.font.poppins_semibold, weight = FontWeight.SemiBold, style = FontStyle.Normal)
+    val bold = Font(Res.font.poppins_bold, weight = FontWeight.Bold, style = FontStyle.Normal)
+    return remember(regular, medium, semibold, bold) {
+        FontFamily(regular, medium, semibold, bold)
+    }
 }
 
 @Composable
 fun getInterFontFamily(): FontFamily {
-    return getPlusJakartaSansFontFamily()
+    val regular = Font(Res.font.inter_regular, weight = FontWeight.Normal, style = FontStyle.Normal)
+    val medium = Font(Res.font.inter_medium, weight = FontWeight.Medium, style = FontStyle.Normal)
+    val semibold = Font(Res.font.inter_semibold, weight = FontWeight.SemiBold, style = FontStyle.Normal)
+    val bold = Font(Res.font.inter_bold, weight = FontWeight.Bold, style = FontStyle.Normal)
+    return remember(regular, medium, semibold, bold) {
+        FontFamily(regular, medium, semibold, bold)
+    }
 }
 
 @Composable
 fun getInterTightFontFamily(): FontFamily {
-    return getPlusJakartaSansFontFamily()
+    val regular = Font(Res.font.inter_tight_regular, weight = FontWeight.Normal, style = FontStyle.Normal)
+    val medium = Font(Res.font.inter_tight_medium, weight = FontWeight.Medium, style = FontStyle.Normal)
+    val semibold = Font(Res.font.inter_tight_semibold, weight = FontWeight.SemiBold, style = FontStyle.Normal)
+    val bold = Font(Res.font.inter_tight_bold, weight = FontWeight.Bold, style = FontStyle.Normal)
+    return remember(regular, medium, semibold, bold) {
+        FontFamily(regular, medium, semibold, bold)
+    }
 }
 
 @Composable
 fun AppTheme(
     content: @Composable () -> Unit
 ) {
-    val jakartaFontFamily = getPlusJakartaSansFontFamily()
-    val defaultTypography = Typography()
-    val typography = Typography(
-        displayLarge = defaultTypography.displayLarge.copy(fontFamily = jakartaFontFamily),
-        displayMedium = defaultTypography.displayMedium.copy(fontFamily = jakartaFontFamily),
-        displaySmall = defaultTypography.displaySmall.copy(fontFamily = jakartaFontFamily),
-        headlineLarge = defaultTypography.headlineLarge.copy(fontFamily = jakartaFontFamily),
-        headlineMedium = defaultTypography.headlineMedium.copy(fontFamily = jakartaFontFamily),
-        headlineSmall = defaultTypography.headlineSmall.copy(fontFamily = jakartaFontFamily),
-        titleLarge = defaultTypography.titleLarge.copy(fontFamily = jakartaFontFamily),
-        titleMedium = defaultTypography.titleMedium.copy(fontFamily = jakartaFontFamily),
-        titleSmall = defaultTypography.titleSmall.copy(fontFamily = jakartaFontFamily),
-        bodyLarge = defaultTypography.bodyLarge.copy(fontFamily = jakartaFontFamily),
-        bodyMedium = defaultTypography.bodyMedium.copy(fontFamily = jakartaFontFamily),
-        bodySmall = defaultTypography.bodySmall.copy(fontFamily = jakartaFontFamily),
-        labelLarge = defaultTypography.labelLarge.copy(fontFamily = jakartaFontFamily),
-        labelMedium = defaultTypography.labelMedium.copy(fontFamily = jakartaFontFamily),
-        labelSmall = defaultTypography.labelSmall.copy(fontFamily = jakartaFontFamily)
-    )
+    val interTightFontFamily = getInterTightFontFamily()
+    val typography = remember(interTightFontFamily) {
+        Typography(
+            displayLarge = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp),
+            displayMedium = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 29.sp, lineHeight = 43.sp, letterSpacing = 0.32.sp),
+            displaySmall = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = 0.26.sp),
+            headlineLarge = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = 0.26.sp),
+            headlineMedium = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
+            headlineSmall = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp),
+            titleLarge = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.32.sp),
+            titleMedium = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.3.sp),
+            titleSmall = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.28.sp),
+            bodyLarge = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+            bodyMedium = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+            bodySmall = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
+            labelLarge = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.32.sp),
+            labelMedium = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp),
+            labelSmall = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 14.sp)
+        )
+    }
 
     MaterialTheme(
         colorScheme = LightAppColorScheme,

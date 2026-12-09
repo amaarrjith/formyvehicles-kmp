@@ -99,22 +99,23 @@ fun LoginScreen(
                 .padding(paddingValues)
                 .statusBarsPadding()
                 .navigationBarsPadding()
-//                .imePadding()
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+                .padding(horizontal = 30.dp)
+                .padding(top = 56.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
                 text = "Login",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF0F172A)
+                fontSize = 26.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.26.sp,
+                color = Color(0xFF1A232C)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             val annotatedString = buildAnnotatedString {
                 append("Don’t have an account? ")
-                withStyle(style = SpanStyle(color = Color(0xFF6366F1), fontWeight = FontWeight.Bold)) {
+                withStyle(style = SpanStyle(color = Color(0xFF682BF7), fontWeight = FontWeight.SemiBold)) {
                     append("Create Now")
                 }
             }
@@ -123,11 +124,13 @@ fun LoginScreen(
                 text = annotatedString,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Normal,
-                color = Color(0xFF334155),
+                lineHeight = 24.sp,
+                letterSpacing = 0.3.sp,
+                color = Color(0xFF1A232C),
                 modifier = Modifier.clickable { onNavigateToSignUp() }
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(36.dp))
 
             AppPhoneField(
                 mobileNumber = viewModel.mobileNumber,
@@ -150,14 +153,15 @@ fun LoginScreen(
                 placeholder = "0000000000"
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Text(
                 text = "We’ll send a one-time password (OTP) to your registered mobile number.",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Normal,
-                color = Color(0xFF64748B),
-                lineHeight = 20.sp
+                color = Color(0xFF607181),
+                lineHeight = 22.sp,
+                letterSpacing = 0.28.sp
             )
 
             Spacer(modifier = Modifier.height(40.dp))

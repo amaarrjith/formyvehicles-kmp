@@ -1,6 +1,6 @@
 package org.example.project
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,11 +17,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.ic_alarm_clock
+import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,12 +55,12 @@ fun AppTimePicker(
                     val formatted = "${displayHour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')} $amPm"
                     onTimeSelected(formatted)
                     showTimePicker = false
-                }) { Text("OK", color = Color(0xFF6366F1), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+                }) { Text("OK", fontSize = 15.sp, color = Color(0xFF6366F1), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Cancel", color = Color(0xFF64748B)) }
+                TextButton(onClick = { showTimePicker = false }) { Text("Cancel", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color(0xFF64748B)) }
             },
-            title = { Text("Select Alert Time", color = Color(0xFF1E293B), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+            title = { Text("Select Alert Time", fontSize = 20.sp, color = Color(0xFF1E293B), fontWeight = FontWeight.Bold) },
             text = { TimePicker(state = timePickerState) },
             containerColor = Color.White
         )
@@ -74,28 +76,11 @@ fun AppTimePicker(
             placeholder = placeholder,
             readOnly = true,
             trailingIcon = {
-                Canvas(modifier = Modifier.size(20.dp)) {
-                    val c = Color(0xFF64748B)
-                    drawCircle(
-                        color = c,
-                        radius = size.minDimension * 0.42f,
-                        style = Stroke(width = 1.5.dp.toPx())
-                    )
-                    drawLine(
-                        c,
-                        Offset(size.width * 0.5f, size.height * 0.5f),
-                        Offset(size.width * 0.5f, size.height * 0.28f),
-                        strokeWidth = 1.5.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
-                    drawLine(
-                        c,
-                        Offset(size.width * 0.5f, size.height * 0.5f),
-                        Offset(size.width * 0.72f, size.height * 0.5f),
-                        strokeWidth = 1.5.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
-                }
+                Image(
+                    painter = painterResource(Res.drawable.ic_alarm_clock),
+                    contentDescription = "Select Time",
+                    modifier = Modifier.size(20.dp)
+                )
             }
         )
 

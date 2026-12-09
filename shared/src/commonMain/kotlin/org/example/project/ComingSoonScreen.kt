@@ -87,8 +87,8 @@ fun AppComingSoon(
                 Text(
                     text = "— COMING SOON —",
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF6366F1),
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF682BF7),
                     letterSpacing = 1.2.sp
                 )
             }
@@ -98,9 +98,10 @@ fun AppComingSoon(
             // Title
             Text(
                 text = title,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1E293B),
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 28.sp,
+                color = Color(0xFF1A232C),
                 textAlign = TextAlign.Center
             )
 
@@ -109,10 +110,11 @@ fun AppComingSoon(
             // Description text line
             Text(
                 text = description,
-                fontSize = 15.sp,
-                color = Color(0xFF64748B),
+                fontSize = 14.sp,
+                letterSpacing = 0.28.sp,
+                color = Color(0xFF607181),
                 textAlign = TextAlign.Center,
-                lineHeight = 22.sp
+                lineHeight = 20.sp
             )
         }
     }

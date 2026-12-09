@@ -6,7 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,17 +32,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.ic_checkbox_check
+import formyvehiclesai.shared.generated.resources.ic_toast_error
+import formyvehiclesai.shared.generated.resources.ic_toast_info
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.painterResource
 
 enum class ToastType {
     INFO,
@@ -65,7 +65,8 @@ fun ToastHost(
     title: Any,
     message: String,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fillParent: Boolean = true
 ) {
     LaunchedEffect(visible, type, title, message) {
         if (visible) {
@@ -74,9 +75,11 @@ fun ToastHost(
         }
     }
 
+    val containerModifier = if (fillParent) modifier.fillMaxSize() else modifier
+
     Box(
-        modifier = modifier
-            .fillMaxSize()
+        modifier = containerModifier
+            .padding(bottom = 20.dp)
             .padding(horizontal = 20.dp)
             .navigationBarsPadding()
             .imePadding(),
@@ -181,7 +184,9 @@ fun ToastCard(
                 Text(
                     text = toast.message,
                     color = Color(0xFF666666),
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    lineHeight = 18.sp
                 )
             }
 
@@ -245,156 +250,17 @@ fun ToastIcon(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp)
-            ) {
-                val strokeWidth = 2.2.dp.toPx()
-
-                when (type) {
-                    ToastType.SUCCESS -> {
-                        val path = Path().apply {
-                            moveTo(
-                                size.width * 0.16f,
-                                size.height * 0.50f
-                            )
-                            lineTo(
-                                size.width * 0.40f,
-                                size.height * 0.74f
-                            )
-                            lineTo(
-                                size.width * 0.84f,
-                                size.height * 0.26f
-                            )
-                        }
-
-                        drawPath(
-                            path = path,
-                            color = Color.White,
-                            style = Stroke(
-                                width = strokeWidth,
-                                cap = StrokeCap.Round,
-                                join = StrokeJoin.Round
-                            )
-                        )
+            Image(
+                painter = painterResource(
+                    when (type) {
+                        ToastType.SUCCESS -> Res.drawable.ic_checkbox_check
+                        ToastType.ERROR -> Res.drawable.ic_toast_error
+                        ToastType.WARNING, ToastType.INFO -> Res.drawable.ic_toast_info
                     }
-
-                    ToastType.ERROR -> {
-                        drawLine(
-                            color = Color.White,
-                            start = Offset(
-                                size.width * 0.28f,
-                                size.height * 0.28f
-                            ),
-                            end = Offset(
-                                size.width * 0.72f,
-                                size.height * 0.72f
-                            ),
-                            strokeWidth = strokeWidth,
-                            cap = StrokeCap.Round
-                        )
-
-                        drawLine(
-                            color = Color.White,
-                            start = Offset(
-                                size.width * 0.72f,
-                                size.height * 0.28f
-                            ),
-                            end = Offset(
-                                size.width * 0.28f,
-                                size.height * 0.72f
-                            ),
-                            strokeWidth = strokeWidth,
-                            cap = StrokeCap.Round
-                        )
-                    }
-
-                    ToastType.WARNING -> {
-                        drawLine(
-                            color = Color.White,
-                            start = Offset(
-                                size.width / 2f,
-                                size.height * 0.20f
-                            ),
-                            end = Offset(
-                                size.width / 2f,
-                                size.height * 0.56f
-                            ),
-                            strokeWidth = strokeWidth,
-                            cap = StrokeCap.Round
-                        )
-
-                        drawCircle(
-                            color = Color.White,
-                            radius = 1.5.dp.toPx(),
-                            center = Offset(
-                                size.width / 2f,
-                                size.height * 0.78f
-                            )
-                        )
-                    }
-
-                    ToastType.INFO -> {
-                        // Lightbulb-style information icon.
-                        val bulbPath = Path().apply {
-                            moveTo(
-                                size.width * 0.32f,
-                                size.height * 0.43f
-                            )
-                            cubicTo(
-                                size.width * 0.32f,
-                                size.height * 0.15f,
-                                size.width * 0.68f,
-                                size.height * 0.15f,
-                                size.width * 0.68f,
-                                size.height * 0.43f
-                            )
-                            lineTo(
-                                size.width * 0.60f,
-                                size.height * 0.58f
-                            )
-                            lineTo(
-                                size.width * 0.60f,
-                                size.height * 0.65f
-                            )
-                            lineTo(
-                                size.width * 0.40f,
-                                size.height * 0.65f
-                            )
-                            lineTo(
-                                size.width * 0.40f,
-                                size.height * 0.58f
-                            )
-                            close()
-                        }
-
-                        drawPath(
-                            path = bulbPath,
-                            color = Color.White,
-                            style = Stroke(
-                                width = strokeWidth,
-                                cap = StrokeCap.Round,
-                                join = StrokeJoin.Round
-                            )
-                        )
-
-                        drawLine(
-                            color = Color.White,
-                            start = Offset(
-                                size.width * 0.42f,
-                                size.height * 0.78f
-                            ),
-                            end = Offset(
-                                size.width * 0.58f,
-                                size.height * 0.78f
-                            ),
-                            strokeWidth = strokeWidth,
-                            cap = StrokeCap.Round
-                        )
-                    }
-                }
-            }
+                ),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }

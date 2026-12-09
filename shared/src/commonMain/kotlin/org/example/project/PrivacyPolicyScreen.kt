@@ -105,14 +105,16 @@ fun PrivacyPolicyScreen(
                 Column {
                     Text(
                         text = "Legal & Policies",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.32.sp,
+                        color = Color(0xFF1A232C)
                     )
                     Text(
                         text = "ForMyVehicles Agreements & Privacy",
-                        fontSize = 13.sp,
-                        color = Color(0xFF64748B)
+                        fontSize = 12.sp,
+                        letterSpacing = 0.24.sp,
+                        color = Color(0xFF607181)
                     )
                 }
             }
@@ -137,7 +139,7 @@ fun PrivacyPolicyScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (isPrivacySelected) Color(0xFF6366F1) else Color.Transparent)
+                            .background(if (isPrivacySelected) Color(0xFF682BF7) else Color.Transparent)
                             .clickable { selectedTab = LegalTab.PRIVACY }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
@@ -145,8 +147,8 @@ fun PrivacyPolicyScreen(
                         Text(
                             text = "Privacy Policy",
                             fontSize = 14.sp,
-                            fontWeight = if (isPrivacySelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isPrivacySelected) Color.White else Color(0xFF475569)
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isPrivacySelected) Color.White else Color(0xFF607181)
                         )
                     }
 
@@ -156,7 +158,7 @@ fun PrivacyPolicyScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (isTermsSelected) Color(0xFF6366F1) else Color.Transparent)
+                            .background(if (isTermsSelected) Color(0xFF682BF7) else Color.Transparent)
                             .clickable { selectedTab = LegalTab.TERMS }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
@@ -164,8 +166,8 @@ fun PrivacyPolicyScreen(
                         Text(
                             text = "Terms of Service",
                             fontSize = 14.sp,
-                            fontWeight = if (isTermsSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isTermsSelected) Color.White else Color(0xFF475569)
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isTermsSelected) Color.White else Color(0xFF607181)
                         )
                     }
                 }
@@ -277,7 +279,7 @@ private fun LegalTabContent(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("No content available", color = Color(0xFF64748B), fontSize = 15.sp)
+                    Text("No content available", color = Color(0xFF64748B), fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -301,7 +303,7 @@ private fun LegalTabContent(
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
                 ) {
-                    Text("Retry", color = Color.White)
+                    Text("Retry", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
             }
         }

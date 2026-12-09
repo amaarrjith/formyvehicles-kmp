@@ -1,5 +1,6 @@
 package org.example.project.domain.repository
 
+import org.example.project.UpdateVehicleInfoStatusResponse
 import org.example.project.VehicleStatus
 import org.example.project.VehicleStatusResponse
 import org.example.project.data.model.AddVehicleInfoResponse
@@ -25,12 +26,21 @@ interface VehicleRepository {
         vehicleId: Int,
         typeId: Int,
         date: String,
-        cycle: Int
+        cycle: Int,
+        status: Int
     ) : NetworkResult<AddVehicleInfoResponse>
 
-    suspend fun getVehicleInfoTypes(): NetworkResult<VehicleInfoTypesResponse>
+    suspend fun getVehicleInfoTypes(): NetworkResult<List<VehicleInfoTypeModel>>
 
     suspend fun getVehicleStatuses(
         registrationNumber: Int? = null
     ): NetworkResult<VehicleStatusResponse>
+
+    suspend fun getVehicleStatusDetails(
+        id: Int
+    ): NetworkResult<VehicleStatus>
+
+    suspend fun updateVehicleInfoStatus(
+        id: Int
+    ): NetworkResult<UpdateVehicleInfoStatusResponse>
 }

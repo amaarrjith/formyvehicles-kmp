@@ -44,10 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -101,7 +98,11 @@ fun AppTabBar(
                         onLoginClick = onLoginClick
                     )
                     2 -> ComingSoonScreen(title = "Shops & Services")
-                    3 -> org.example.project.ui.OthersScreen(onLogoutClick = onLogoutClick)
+                    3 -> org.example.project.ui.OthersScreen(
+                        onLogoutClick = onLogoutClick,
+                        onProfileClick = onProfileClick,
+                        onNotificationClick = onNotificationClick
+                    )
                 }
             } else {
                 when (selectedTab) {
@@ -113,9 +114,15 @@ fun AppTabBar(
                         onNotificationClick = onNotificationClick,
                         onViewAllClick = onViewAllClick
                     )
-                    1 -> ComingSoonScreen(title = "Emergency Services")
+                    1 -> EmergencyAssistanceScreen(
+                        onBackClick = { selectedTab = 0 }
+                    )
                     2 -> ComingSoonScreen(title = "Shops & Services")
-                    3 -> org.example.project.ui.OthersScreen(onLogoutClick = onLogoutClick)
+                    3 -> org.example.project.ui.OthersScreen(
+                        onLogoutClick = onLogoutClick,
+                        onProfileClick = onProfileClick,
+                        onNotificationClick = onNotificationClick
+                    )
                 }
             }
         }
@@ -130,7 +137,7 @@ fun BottomTabBar(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
-        shadowElevation = 8.dp
+        shadowElevation = 10.dp
     ) {
         Column(
             modifier = Modifier
@@ -138,14 +145,12 @@ fun BottomTabBar(
                 .background(Color.White)
                 .navigationBarsPadding()
         ) {
-            HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
-                    .padding(horizontal = 25.dp),
-                horizontalArrangement = Arrangement.spacedBy(25.dp),
+                    .height(74.dp)
+                    .padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TabItem(
@@ -212,7 +217,7 @@ fun TabItem(
         verticalArrangement = Arrangement.Center
     ) {
         Box(
-            modifier = Modifier.size(36.dp),
+            modifier = Modifier.size(24.dp),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -221,13 +226,14 @@ fun TabItem(
                 modifier = Modifier.size(24.dp)
             )
         }
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = title,
-            color = if (isSelected) activeColor else Color(0xFF64748B),
-            fontSize = 10.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (isSelected) activeColor else Color(0xFF7D7F88),
+            fontSize = 12.sp,
+            letterSpacing = (-0.06).sp,
+            fontWeight = FontWeight.Medium,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             maxLines = 1
         )
@@ -287,9 +293,11 @@ fun SettingsScreen(
 
         Text(
             text = "Profile & Settings",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1E293B)
+            fontSize = 26.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 32.sp,
+            letterSpacing = 0.26.sp,
+            color = Color(0xFF1A232C)
         )
         Spacer(modifier = Modifier.height(18.dp))
 
@@ -332,7 +340,7 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = userName,
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF1E293B)
                     )
@@ -388,33 +396,23 @@ fun SettingsScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Canvas(modifier = Modifier.size(20.dp)) {
-                        // Draw a simple exit door/arrow symbol
-                        val path = Path().apply {
-                            moveTo(size.width * 0.3f, size.height * 0.1f)
-                            lineTo(size.width * 0.8f, size.height * 0.1f)
-                            lineTo(size.width * 0.8f, size.height * 0.9f)
-                            lineTo(size.width * 0.3f, size.height * 0.9f)
-                        }
-                        drawPath(path, color = Color(0xFFEF4444), style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                        
-                        // Arrow
-                        drawLine(Color(0xFFEF4444), Offset(size.width * 0.5f, size.height * 0.5f), Offset(0f, size.height * 0.5f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                        drawLine(Color(0xFFEF4444), Offset(0f, size.height * 0.5f), Offset(size.width * 0.2f, size.height * 0.3f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                        drawLine(Color(0xFFEF4444), Offset(0f, size.height * 0.5f), Offset(size.width * 0.2f, size.height * 0.7f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                    }
+                    Image(
+                        painter = painterResource(Res.drawable.ic_logout_figma),
+                        contentDescription = "Log Out",
+                        modifier = Modifier.size(20.dp)
+                    )
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
                         Text(
                             text = "Log Out",
                             color = Color(0xFFEF4444),
                             fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = "Sign out from this account safely",
                             color = Color(0xFFFDA4AF),
-                            fontSize = 12.sp
+                            fontSize = 13.sp
                         )
                     }
                 }
@@ -446,24 +444,22 @@ fun SettingMenuItem(
                     text = title,
                     color = Color(0xFF1E293B),
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     color = Color(0xFF94A3B8),
-                    fontSize = 12.sp
+                    fontSize = 13.sp
                 )
             }
             // Chevron right
-            Canvas(modifier = Modifier.size(12.dp)) {
-                val path = Path().apply {
-                    moveTo(size.width * 0.3f, size.height * 0.1f)
-                    lineTo(size.width * 0.8f, size.height * 0.5f)
-                    lineTo(size.width * 0.3f, size.height * 0.9f)
-                }
-                drawPath(path, color = Color(0xFF94A3B8), style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
+            Image(
+                painter = painterResource(Res.drawable.ic_chevron_right_figma),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(Color(0xFF94A3B8)),
+                modifier = Modifier.size(14.dp)
+            )
         }
     }
 }

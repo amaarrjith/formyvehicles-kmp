@@ -20,22 +20,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import formyvehiclesai.shared.generated.resources.Res
-import formyvehiclesai.shared.generated.resources.ic_add_vehicle
-import formyvehiclesai.shared.generated.resources.ic_banner_home
+import formyvehiclesai.shared.generated.resources.ic_add_plus
+import formyvehiclesai.shared.generated.resources.ic_chevron_right_figma
+import formyvehiclesai.shared.generated.resources.ic_empty_garage
 import formyvehiclesai.shared.generated.resources.ic_home
+import formyvehiclesai.shared.generated.resources.ic_notification_bell
 import formyvehiclesai.shared.generated.resources.img_car_swift
 import formyvehiclesai.shared.generated.resources.img_bike_glamour
 import org.jetbrains.compose.resources.painterResource
@@ -90,23 +87,27 @@ fun HomeScreen(
                     focusManager.clearFocus()
                     viewModel.setSheetOpen(false)
                 },
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(top = 48.dp),
                 sheetState = sheetState,
-                dragHandle = { BottomSheetDefaults.DragHandle() },
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                containerColor = Color.White
+                dragHandle = { FigmaDragHandle() },
+                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+                containerColor = Color.White,
+                contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fillMaxHeight(0.8f)
                         .padding(horizontal = 24.dp)
                         .padding(bottom = 24.dp)
                 ) {
                     Text(
                         text = "Add New Vehicle",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.32.sp,
+                        color = Color(0xFF1A232C)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -192,18 +193,19 @@ fun HomeScreen(
                             placeholder = "Select Gear Type"
                         )
 
-                        Text(
-                            text = if (uiState.isMoreDetailsVisible) "- Hide Extra Details" else "+ Add More Details",
-                            color = Color(0xFF6366F1),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier
-                                .clickable {
-                                    focusManager.clearFocus()
-                                    viewModel.toggleMoreDetails()
-                                }
-                                .padding(vertical = 4.dp)
-                        )
+//                        Text(
+//                            text = if (uiState.isMoreDetailsVisible) "- Hide Extra Details" else "+ Add More Details",
+//                            color = Color(0xFF682BF7),
+//                            fontSize = 13.sp,
+//                            letterSpacing = 0.26.sp,
+//                            fontWeight = FontWeight.SemiBold,
+//                            modifier = Modifier
+//                                .clickable {
+//                                    focusManager.clearFocus()
+//                                    viewModel.toggleMoreDetails()
+//                                }
+//                                .padding(vertical = 4.dp)
+//                        )
 
                         if (uiState.isMoreDetailsVisible) {
                             AppDropdown(
@@ -268,16 +270,18 @@ fun HomeScreen(
                             enabled = uiState.isFormValid,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(56.dp),
-                            shape = RoundedCornerShape(28.dp),
+                                .height(50.dp),
+                            shape = RoundedCornerShape(30.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF6366F1),
+                                containerColor = Color(0xFF682BF7),
                                 contentColor = Color.White
                             )
                         ) {
                             Text(
                                 text = "Submit",
                                 fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                letterSpacing = 0.32.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -290,9 +294,11 @@ fun HomeScreen(
                         ) {
                             Text(
                                 text = "Cancel",
-                                color = Color(0xFF64748B),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold
+                                color = Color(0xFF1A232C),
+                                fontSize = 14.sp,
+                                lineHeight = 24.sp,
+                                letterSpacing = 0.28.sp,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                     }
@@ -322,76 +328,79 @@ fun HomeScreenContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFFAFBFC))
+            .background(Color.White)
             .statusBarsPadding()
-            .padding(top = 10.dp)
-            .padding(horizontal = 20.dp),
+            .padding(top = 8.dp)
+            .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Header Bar
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
                 Text(
                     text = "Hi, Welcome back",
-                    fontSize = 14.sp,
-                    color = Color(0xFF94A3B8) // Slate-400
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    letterSpacing = 0.22.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Color(0xFF607181)
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = userName,
-                    fontSize = 20.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B) // Slate-800
+                    letterSpacing = 0.32.sp,
+                    color = Color(0xFF1A232C)
                 )
             }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 // Notification Bell with Badge
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .shadowCircle(Color.White)
+                        .size(34.dp)
                         .clickable { onNotificationClick() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Canvas(modifier = Modifier.size(22.dp)) {
-                        val bellPath = Path().apply {
-                            moveTo(size.width * 0.5f, size.height * 0.1f)
-                            quadraticTo(size.width * 0.7f, size.height * 0.15f, size.width * 0.75f, size.height * 0.5f)
-                            lineTo(size.width * 0.85f, size.height * 0.75f)
-                            lineTo(size.width * 0.15f, size.height * 0.75f)
-                            lineTo(size.width * 0.25f, size.height * 0.5f)
-                            quadraticTo(size.width * 0.3f, size.height * 0.15f, size.width * 0.5f, size.height * 0.1f)
-                        }
-                        drawPath(
-                            path = bellPath,
-                            color = Color(0xFF64748B),
-                            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                        )
-                        drawArc(
-                            color = Color(0xFF64748B),
-                            startAngle = 0f,
-                            sweepAngle = 180f,
-                            useCenter = false,
-                            topLeft = Offset(size.width * 0.4f, size.height * 0.75f),
-                            size = Size(size.width * 0.2f, size.height * 0.15f),
-                            style = Stroke(width = 2.dp.toPx())
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .background(Color(0xFFF3F5F3), CircleShape)
+                            .border(0.8.dp, Color(0xFFE2E8F0), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(Res.drawable.ic_notification_bell),
+                            contentDescription = "Notifications",
+                            colorFilter = ColorFilter.tint(Color(0xFF1A232C)),
+                            modifier = Modifier.size(19.dp)
                         )
                     }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(10.dp)
+                            .background(Color(0xFF682BF7), CircleShape)
+                    )
                 }
 
                 // Avatar Circle with Initials
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(34.dp)
                         .background(Color(0xFFEEF2F6), CircleShape)
+                        .border(0.8.dp, Color(0xFFD0DAED), CircleShape)
                         .clickable { onProfileClick() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -406,9 +415,10 @@ fun HomeScreenContent(
                     }
                     Text(
                         text = initials,
-                        color = Color(0xFF6366F1),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        color = Color(0xFF682BF7),
+                        fontSize = 14.sp,
+                        letterSpacing = 0.14.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -435,7 +445,7 @@ fun HomeScreenContent(
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp)),
+                        .clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.FillWidth
                 )
 
@@ -444,59 +454,11 @@ fun HomeScreenContent(
                     // Use common EmptyStateView
                     EmptyStateView(
                         icon = {
-                            Canvas(modifier = Modifier.size(110.dp)) {
-                                // Tree Outline
-                                val treePath = Path().apply {
-                                    moveTo(size.width * 0.22f, size.height * 0.85f)
-                                    lineTo(size.width * 0.22f, size.height * 0.6f)
-                                    cubicTo(
-                                        size.width * 0.05f, size.height * 0.55f,
-                                        size.width * 0.05f, size.height * 0.35f,
-                                        size.width * 0.22f, size.height * 0.35f
-                                    )
-                                    cubicTo(
-                                        size.width * 0.25f, size.height * 0.2f,
-                                        size.width * 0.4f, size.height * 0.2f,
-                                        size.width * 0.42f, size.height * 0.35f
-                                    )
-                                    cubicTo(
-                                        size.width * 0.55f, size.height * 0.35f,
-                                        size.width * 0.55f, size.height * 0.55f,
-                                        size.width * 0.22f, size.height * 0.6f
-                                    )
-                                }
-                                drawPath(
-                                    path = treePath,
-                                    color = Color(0xFF94A3B8),
-                                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
-                                )
-
-                                // Garage Outline
-                                val garagePath = Path().apply {
-                                    moveTo(size.width * 0.45f, size.height * 0.85f)
-                                    lineTo(size.width * 0.45f, size.height * 0.48f)
-                                    quadraticTo(size.width * 0.68f, size.height * 0.35f, size.width * 0.9f, size.height * 0.48f)
-                                    lineTo(size.width * 0.9f, size.height * 0.85f)
-                                    moveTo(size.width * 0.55f, size.height * 0.85f)
-                                    lineTo(size.width * 0.55f, size.height * 0.58f)
-                                    lineTo(size.width * 0.8f, size.height * 0.58f)
-                                    lineTo(size.width * 0.8f, size.height * 0.85f)
-                                }
-                                drawPath(
-                                    path = garagePath,
-                                    color = Color(0xFF64748B),
-                                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                )
-
-                                // Base line
-                                drawLine(
-                                    color = Color(0xFF64748B),
-                                    start = Offset(size.width * 0.1f, size.height * 0.85f),
-                                    end = Offset(size.width * 0.95f, size.height * 0.85f),
-                                    strokeWidth = 1.5.dp.toPx(),
-                                    cap = StrokeCap.Round
-                                )
-                            }
+                            Image(
+                                painter = painterResource(Res.drawable.ic_empty_garage),
+                                contentDescription = "No Vehicles Added",
+                                modifier = Modifier.size(width = 101.dp, height = 55.dp)
+                            )
                         },
                         title = "No Vehicle Added Yet",
                         description = "This app's features work based on your added vehicles.\nPlease add your vehicle details first.",
@@ -506,18 +468,20 @@ fun HomeScreenContent(
                                 onClick = onAddVehicleTrigger,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(56.dp)
-                                    .padding(horizontal = 24.dp),
-                                shape = RoundedCornerShape(28.dp),
-                                border = BorderStroke(1.5.dp, Color(0xFF6366F1)),
+                                    .height(50.dp)
+                                    .padding(horizontal = 14.dp),
+                                shape = RoundedCornerShape(30.dp),
+                                border = BorderStroke(1.dp, Color(0xFF682BF7)),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Color.Transparent,
-                                    contentColor = Color(0xFF6366F1)
+                                    contentColor = Color(0xFF682BF7)
                                 )
                             ) {
                                 Text(
                                     text = "Add Your First Vehicles",
                                     fontSize = 16.sp,
+                                    lineHeight = 24.sp,
+                                    letterSpacing = 0.32.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth()
@@ -535,9 +499,10 @@ fun HomeScreenContent(
                         ) {
                             Text(
                                 text = "My Vehicles",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1E293B)
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.32.sp,
+                                color = Color(0xFF1A232C)
                             )
 
                             Row(
@@ -547,22 +512,17 @@ fun HomeScreenContent(
                                 Text(
                                     text = "View All (${vehicles.size})",
                                     fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF6366F1)
+                                    letterSpacing = 0.42.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF682BF7)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Canvas(modifier = Modifier.size(12.dp)) {
-                                    val arrow = Path().apply {
-                                        moveTo(size.width * 0.3f, size.height * 0.2f)
-                                        lineTo(size.width * 0.7f, size.height * 0.5f)
-                                        lineTo(size.width * 0.3f, size.height * 0.8f)
-                                    }
-                                    drawPath(
-                                        path = arrow,
-                                        color = Color(0xFF6366F1),
-                                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                                    )
-                                }
+                                Image(
+                                    painter = painterResource(Res.drawable.ic_chevron_right_figma),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(Color(0xFF682BF7)),
+                                    modifier = Modifier.size(12.dp)
+                                )
                             }
                         }
 
@@ -585,22 +545,29 @@ fun HomeScreenContent(
                             item {
                                 Row(
                                     modifier = Modifier
-                                        .fillMaxWidth()
                                         .clickable { onAddVehicleTrigger() }
-                                        .padding(vertical = 12.dp),
+                                        .padding(horizontal = 8.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    // Plus ic_filter
-                                    Image(
-                                        painter = painterResource(Res.drawable.ic_add_vehicle),
-                                        contentDescription = null
-                                    )
-                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .background(Color(0xFF1A232C), RoundedCornerShape(2.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Image(
+                                            painter = painterResource(Res.drawable.ic_add_plus),
+                                            contentDescription = "Add Vehicle",
+                                            modifier = Modifier.size(9.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "Add Vehicle",
                                         fontSize = 12.sp,
+                                        letterSpacing = 0.24.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFF1E293B)
+                                        color = Color(0xFF1A232C)
                                     )
                                 }
                             }
@@ -635,37 +602,42 @@ fun VehicleCard(
                     )
                 )
             },
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(0.8.dp, Color(0xFFC5C6CC)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .heightIn(min = 117.dp)
+                .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Vehicle Image (Swift or Glamour or general outline)
-//            val painter = when (vehicle.imageRes) {
-//                "img_car_swift" -> painterResource(Res.drawable.img_car_swift)
-//                "img_bike_glamour" -> painterResource(Res.drawable.img_bike_glamour)
-//                else -> {
-//                    if (vehicle.vehicleType == "Car") {
-//                        painterResource(Res.drawable.img_car_swift)
-//                    } else {
-//                        painterResource(Res.drawable.img_bike_glamour)
-//                    }
-//                }
-//            }
-//
-//            Image(
-//                painter = painter,
-//                contentDescription = null,
-//                modifier = Modifier
-//                    .size(width = 110.dp, height = 75.dp)
-//                    .clip(RoundedCornerShape(8.dp)),
-//                contentScale = ContentScale.Fit
-//            )
+            val isBike = remember(vehicle.vehicleType.name, vehicle.imageUrl) {
+                vehicle.vehicleType.name.contains("Bike", ignoreCase = true) ||
+                    vehicle.vehicleType.name.contains("Two", ignoreCase = true) ||
+                    vehicle.vehicleType.name.contains("Scooter", ignoreCase = true) ||
+                    vehicle.imageUrl == "img_bike_glamour"
+            }
+            val painter = painterResource(
+                if (isBike) Res.drawable.img_bike_glamour else Res.drawable.img_car_swift
+            )
+
+            Box(
+                modifier = Modifier
+                    .size(width = 133.dp, height = 97.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.White),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painter,
+                    contentDescription = vehicle.vehicleModel.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = if (isBike) ContentScale.Fit else ContentScale.Crop
+                )
+            }
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -673,46 +645,48 @@ fun VehicleCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = vehicle.registrationNumber,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B)
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                    letterSpacing = 0.14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF1A232C)
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = vehicle.vehicleModel.name,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B)
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                    letterSpacing = 0.14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF1A232C)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = vehicle.brand.name,
-                    fontSize = 13.sp,
-                    color = Color(0xFF94A3B8) // Slate-400
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    letterSpacing = 0.24.sp,
+                    color = Color(0xFF1A232C)
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "${vehicle.year}  ${vehicle.fuelType}  ${vehicle.gearType}",
-                    fontSize = 13.sp,
-                    color = Color(0xFF94A3B8) // Slate-400
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    letterSpacing = 0.24.sp,
+                    color = Color(0xFF1A232C)
                 )
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
             // Right arrow chevron
-            Canvas(modifier = Modifier.size(16.dp)) {
-                val arrow = Path().apply {
-                    moveTo(size.width * 0.35f, size.height * 0.2f)
-                    lineTo(size.width * 0.7f, size.height * 0.5f)
-                    lineTo(size.width * 0.35f, size.height * 0.8f)
-                }
-                drawPath(
-                    path = arrow,
-                    color = Color(0xFF64748B),
-                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
-            }
+            Image(
+                painter = painterResource(Res.drawable.ic_chevron_right_figma),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(Color(0xFF607181)),
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }

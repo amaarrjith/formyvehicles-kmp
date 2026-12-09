@@ -90,7 +90,8 @@ open class BaseViewModel : ViewModel() {
 @Composable
 fun BaseToastHost(
     viewModel: BaseViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fillParent: Boolean = true
 ) {
     ToastHost(
         visible = viewModel.showToast,
@@ -107,6 +108,7 @@ fun BaseToastHost(
         },
         message = viewModel.toastMessage.ifBlank { viewModel.errorMessage ?: "" },
         onDismiss = { viewModel.dismissToast() },
-        modifier = modifier
+        modifier = modifier,
+        fillParent = fillParent
     )
 }

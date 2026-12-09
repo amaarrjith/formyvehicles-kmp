@@ -10,3 +10,9 @@ actual fun createHttpClient(authPreferences: AuthPreferences, appPreferences: Ap
         commonConfig(authPreferences, appPreferences)
     }
 }
+
+actual fun createExternalHttpClient(): HttpClient {
+    return HttpClient(Darwin) {
+        externalJsonConfig()
+    }
+}
