@@ -58,11 +58,7 @@ import formyvehiclesai.shared.generated.resources.ic_chevron_down_status
 import formyvehiclesai.shared.generated.resources.ic_chevron_left_figma
 import formyvehiclesai.shared.generated.resources.ic_done_check
 import formyvehiclesai.shared.generated.resources.ic_filter_figma
-import formyvehiclesai.shared.generated.resources.ic_radio_checked
-import formyvehiclesai.shared.generated.resources.ic_radio_unchecked
 import formyvehiclesai.shared.generated.resources.ic_today_marker_pointer
-import formyvehiclesai.shared.generated.resources.img_car_swift
-import formyvehiclesai.shared.generated.resources.img_bike_glamour
 import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.delay
 
@@ -463,91 +459,12 @@ fun VehicleStatusScreen(
                                     }
                                 }
 
-                                // Option 2...N: Vehicles added in DB
                                 uiState.userVehicles.forEach { vehicle ->
-                                    val isVehicleSelected = uiState.tempSelectedVehicleFilter?.id == vehicle.id
-                                    val isBike = vehicle.vehicleType.name.contains("Bike", ignoreCase = true) ||
-                                        vehicle.vehicleType.name.contains("Two", ignoreCase = true) ||
-                                        vehicle.vehicleType.name.contains("Scooter", ignoreCase = true)
-                                    Card(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { viewModel.setTempSelectedVehicleFilter(vehicle) },
-                                        shape = RoundedCornerShape(12.dp),
-                                        border = BorderStroke(
-                                            width = if (isVehicleSelected) 1.5.dp else 0.8.dp,
-                                            color = if (isVehicleSelected) Color(0xFF682BF7) else Color(0xFFC5C6CC)
-                                        ),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                                        colors = CardDefaults.cardColors(containerColor = Color.White)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .heightIn(min = 107.dp)
-                                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            SelectionRadioCircle(isSelected = isVehicleSelected)
-
-                                            Spacer(modifier = Modifier.width(15.dp))
-
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = vehicle.registrationNumber,
-                                                    fontSize = 14.sp,
-                                                    lineHeight = 22.sp,
-                                                    letterSpacing = 0.14.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = Color(0xFF1A232C)
-                                                )
-                                                Text(
-                                                    text = "${vehicle.brand.name} ${vehicle.vehicleModel.name}",
-                                                    fontSize = 14.sp,
-                                                    lineHeight = 22.sp,
-                                                    letterSpacing = 0.14.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = Color(0xFF1A232C)
-                                                )
-                                                Spacer(modifier = Modifier.height(4.dp))
-                                                Text(
-                                                    text = vehicle.brand.name,
-                                                    fontSize = 12.sp,
-                                                    lineHeight = 16.sp,
-                                                    letterSpacing = 0.24.sp,
-                                                    fontWeight = FontWeight.Normal,
-                                                    color = Color(0xFF1A232C)
-                                                )
-                                                Text(
-                                                    text = "${vehicle.year}  ${vehicle.fuelType}  ${vehicle.gearType}",
-                                                    fontSize = 12.sp,
-                                                    lineHeight = 16.sp,
-                                                    letterSpacing = 0.24.sp,
-                                                    fontWeight = FontWeight.Normal,
-                                                    color = Color(0xFF1A232C)
-                                                )
-                                            }
-
-                                            Spacer(modifier = Modifier.width(10.dp))
-
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(width = 109.dp, height = 79.dp)
-                                                    .clip(RoundedCornerShape(4.dp))
-                                                    .background(Color.White),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Image(
-                                                    painter = painterResource(
-                                                        if (isBike) Res.drawable.img_bike_glamour else Res.drawable.img_car_swift
-                                                    ),
-                                                    contentDescription = vehicle.vehicleModel.name,
-                                                    modifier = Modifier.fillMaxSize(),
-                                                    contentScale = if (isBike) ContentScale.Fit else ContentScale.Crop
-                                                )
-                                            }
-                                        }
-                                    }
+                                    VehicleSelectionCard(
+                                        vehicle = vehicle,
+                                        selected = uiState.tempSelectedVehicleFilter?.id == vehicle.id,
+                                        onClick = { viewModel.setTempSelectedVehicleFilter(vehicle) }
+                                    )
                                 }
                             }
 
@@ -1695,90 +1612,6 @@ fun getVehicleSubtitle(
         return "${v.brand.name} ${v.vehicleModel.name}".trim()
     }
     return "Swift VXI Hatchback"
-}
-
-@Composable
-private fun SelectionRadioCircle(
-    isSelected: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Image(
-        painter = painterResource(
-            if (isSelected) Res.drawable.ic_radio_checked else Res.drawable.ic_radio_unchecked
-        ),
-        contentDescription = if (isSelected) "Selected" else "Unselected",
-        modifier = modifier.size(20.dp)
-    )
-}
-
-@Composable
-private fun SheetFooterBar(
-    actionLabel: String,
-    onBack: () -> Unit,
-    onAction: () -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 6.dp
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(0.5.dp)
-                    .background(Color(0xFFD3DAE0))
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier
-                        .clickable { onBack() }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(Res.drawable.ic_chevron_left_figma),
-                        contentDescription = "Back",
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Back",
-                        fontSize = 16.sp,
-                        letterSpacing = 0.32.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF1A232C)
-                    )
-                }
-
-                Button(
-                    onClick = onAction,
-                    modifier = Modifier
-                        .height(48.dp)
-                        .width(166.dp),
-                    shape = RoundedCornerShape(30.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF682BF7),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text(
-                        text = actionLabel,
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        letterSpacing = 0.32.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable

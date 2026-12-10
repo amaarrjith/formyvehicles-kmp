@@ -33,13 +33,13 @@ import formyvehiclesai.shared.generated.resources.ic_chevron_right_figma
 import formyvehiclesai.shared.generated.resources.ic_empty_garage
 import formyvehiclesai.shared.generated.resources.ic_home
 import formyvehiclesai.shared.generated.resources.ic_notification_bell
-import formyvehiclesai.shared.generated.resources.img_car_swift
-import formyvehiclesai.shared.generated.resources.img_bike_glamour
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import org.example.project.data.model.UserVehicle
+import org.example.project.data.model.VehicleImageRequest
+import org.example.project.data.model.VehiclePhoto
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,7 +75,8 @@ fun HomeScreen(
             onVehicleClick = onVehicleClick,
             onProfileClick = onProfileClick,
             onNotificationClick = onNotificationClick,
-            onViewAllClick = onViewAllClick
+            onViewAllClick = onViewAllClick,
+            loadVehiclePhoto = viewModel::getVehiclePhoto
         )
         // Modal Bottom Sheet with Drag Handle
         if (uiState.isSheetOpen) {
@@ -323,7 +324,8 @@ fun HomeScreenContent(
     onProfileClick: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
     onViewAllClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    loadVehiclePhoto: (suspend (VehicleImageRequest) -> VehiclePhoto?)? = null
 ) {
     Column(
         modifier = modifier
@@ -537,7 +539,8 @@ fun HomeScreenContent(
                                 VehicleCard(
                                     vehicle = vehicle,
                                     onDeleteClick = {  },
-                                    onVehicleClick = onVehicleClick
+                                    onVehicleClick = onVehicleClick,
+                                    loadVehiclePhoto = loadVehiclePhoto
                                 )
                             }
 
@@ -583,7 +586,8 @@ fun HomeScreenContent(
 fun VehicleCard(
     vehicle: UserVehicle,
     onDeleteClick: () -> Unit,
-    onVehicleClick: (Vehicle) -> Unit
+    onVehicleClick: (Vehicle) -> Unit,
+    loadVehiclePhoto: (suspend (VehicleImageRequest) -> VehiclePhoto?)? = null
 ) {
     Card(
         modifier = Modifier
@@ -614,30 +618,11 @@ fun VehicleCard(
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val isBike = remember(vehicle.vehicleType.name, vehicle.imageUrl) {
-                vehicle.vehicleType.name.contains("Bike", ignoreCase = true) ||
-                    vehicle.vehicleType.name.contains("Two", ignoreCase = true) ||
-                    vehicle.vehicleType.name.contains("Scooter", ignoreCase = true) ||
-                    vehicle.imageUrl == "img_bike_glamour"
-            }
-            val painter = painterResource(
-                if (isBike) Res.drawable.img_bike_glamour else Res.drawable.img_car_swift
+            VehicleThumbnail(
+                vehicle = vehicle,
+                useBikePlaceholder = vehicle.isBike() || vehicle.imageUrl == "img_bike_glamour",
+                modifier = Modifier.size(width = 133.dp, height = 97.dp)
             )
-
-            Box(
-                modifier = Modifier
-                    .size(width = 133.dp, height = 97.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(Color.White),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painter,
-                    contentDescription = vehicle.vehicleModel.name,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = if (isBike) ContentScale.Fit else ContentScale.Crop
-                )
-            }
 
             Spacer(modifier = Modifier.width(16.dp))
 

@@ -5,9 +5,11 @@ import org.example.project.VehicleStatus
 import org.example.project.VehicleStatusResponse
 import org.example.project.data.model.AddVehicleInfoResponse
 import org.example.project.data.model.VehicleBrand
+import org.example.project.data.model.VehicleImageRequest
 import org.example.project.data.model.VehicleInfoTypeModel
 import org.example.project.data.model.VehicleInfoTypesResponse
 import org.example.project.data.model.VehicleModel
+import org.example.project.data.model.VehiclePhoto
 import org.example.project.data.model.VehicleType
 import org.example.project.network.NetworkResult
 
@@ -20,6 +22,8 @@ interface VehicleRepository {
         vehicleTypeId: Int,
         vehicleBrandId: Int
     ): NetworkResult<List<VehicleModel>>
+
+    suspend fun getVehiclePhoto(request: VehicleImageRequest): VehiclePhoto?
 
     suspend fun addVehicleInfo(
         title: String,

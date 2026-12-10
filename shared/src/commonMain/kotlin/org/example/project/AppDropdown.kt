@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -190,7 +191,7 @@ fun <T> AppDropdown(
             }
 
             // Dropdown Menu matching exact trigger width
-            DropdownMenu(
+            AppDropdownMenu(
                 expanded = expanded && isInteractive,
                 onDismissRequest = {
                     expanded = false
@@ -201,7 +202,6 @@ fun <T> AppDropdown(
                         else Modifier.fillMaxWidth(0.92f)
                     )
                     .heightIn(max = 280.dp)
-                    .background(Color.White, RoundedCornerShape(14.dp))
             ) {
                 if (isLoading) {
                     DropdownMenuItem(
@@ -230,54 +230,81 @@ fun <T> AppDropdown(
                 } else {
                     options.forEach { option ->
                         val optionLabel = getLabel(option)
-                        val isSelected = optionLabel == value
-
-                        DropdownMenuItem(
-                            text = {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = optionLabel,
-                                        fontSize = 14.sp,
-                                        letterSpacing = 0.42.sp,
-                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                        color = if (isSelected) Color(0xFF682BF7) else Color(0xFF1A232C),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
-                                    )
-
-                                    if (isSelected) {
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Image(
-                                            painter = painterResource(Res.drawable.ic_checkbox_check),
-                                            contentDescription = "Selected",
-                                            colorFilter = ColorFilter.tint(Color(0xFF682BF7)),
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                }
-                            },
+                        AppDropdownMenuOption(
+                            label = optionLabel,
+                            selected = optionLabel == value,
                             onClick = {
                                 focusManager.clearFocus()
                                 onValueChange(optionLabel)
                                 expanded = false
-                            },
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    if (isSelected) Color(0xFFEEF2FF) else Color.Transparent
-                                )
+                            }
                         )
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+internal fun AppDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        containerColor = Color.White,
+        tonalElevation = 0.dp,
+        content = content
+    )
+}
+
+@Composable
+internal fun AppDropdownMenuOption(
+    label: String,
+    selected: Boolean = false,
+    onClick: () -> Unit
+) {
+    DropdownMenuItem(
+        text = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = label,
+                    fontSize = 14.sp,
+                    letterSpacing = 0.42.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (selected) Color(0xFF682BF7) else Color(0xFF1A232C),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+
+                if (selected) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Image(
+                        painter = painterResource(Res.drawable.ic_checkbox_check),
+                        contentDescription = "Selected",
+                        colorFilter = ColorFilter.tint(Color(0xFF682BF7)),
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+        },
+        onClick = onClick,
+        modifier = Modifier
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) Color(0xFFEEF2FF) else Color.Transparent)
+    )
 }
 
 /**

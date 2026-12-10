@@ -1,6 +1,5 @@
 package org.example.project
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,40 +22,49 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -64,22 +72,26 @@ import androidx.compose.ui.unit.sp
 import formyvehiclesai.shared.generated.resources.Res
 import formyvehiclesai.shared.generated.resources.ic_add_purple
 import formyvehiclesai.shared.generated.resources.ic_chevron_down_status
-import formyvehiclesai.shared.generated.resources.ic_mic_dark
-import formyvehiclesai.shared.generated.resources.ic_radio_checked
-import formyvehiclesai.shared.generated.resources.ic_radio_unchecked
+import formyvehiclesai.shared.generated.resources.ic_chevron_right_figma
+import formyvehiclesai.shared.generated.resources.ic_more_vert
 import formyvehiclesai.shared.generated.resources.ic_send_white
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.example.project.data.model.EmergencyQuickPromptDto
+import org.example.project.data.model.EmergencyUrgency
 import org.example.project.viewmodel.EmergencyAssistanceViewModel
 import org.example.project.viewmodel.EmergencyChatMessage
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 
 /**
  * Figma-aligned Emergency AI Assistance screen (node 20:3018).
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmergencyAssistanceScreen(
-    onBackClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: EmergencyAssistanceViewModel = koinInject()
 ) {
@@ -87,11 +99,31 @@ fun EmergencyAssistanceScreen(
     val listState = rememberLazyListState()
     val keyboardController = LocalSoftwareKeyboardController.current
     val interFont = getInterFontFamily()
+    val scope = rememberCoroutineScope()
+    val selectedVehicleId = uiState.selectedVehicle?.id
+    var showPhotoSheet by remember(selectedVehicleId) { mutableStateOf(false) }
+    var showClearConfirmation by remember(selectedVehicleId) { mutableStateOf(false) }
+    var photoVehicleId by remember { mutableStateOf<Int?>(null) }
+    val launchPhotoPicker = rememberEmergencyPhotoPicker(
+        onPhotoPicked = { photo ->
+            if (photoVehicleId != null && photoVehicleId == uiState.selectedVehicle?.id) {
+                viewModel.setPendingPhoto(photo)
+            }
+        },
+        onError = viewModel::showPhotoPickerError
+    )
+    val canSend = uiState.canChangeConversation && !uiState.isDraftTooLong &&
+        (uiState.inputText.isNotBlank() || uiState.pendingPhoto != null)
 
-    LaunchedEffect(uiState.messages.size, uiState.isSending) {
-        if (uiState.messages.isNotEmpty()) {
-            val targetIndex = uiState.messages.size - 1 + if (uiState.isSending) 1 else 0
-            listState.animateScrollToItem(targetIndex.coerceAtLeast(0))
+    val sendError = uiState.sendError
+    val clearError = uiState.clearConversationError
+    val showStatus = uiState.isSending || uiState.isClearing || sendError != null || clearError != null
+    val showQuickPrompts = uiState.messages.isEmpty() && uiState.canChangeConversation
+
+    LaunchedEffect(selectedVehicleId, uiState.isConversationLoading, uiState.messages.size, showStatus, showQuickPrompts, sendError, clearError) {
+        if (!uiState.isConversationLoading && (uiState.messages.isNotEmpty() || showStatus)) {
+            val targetIndex = uiState.messages.size + (if (showQuickPrompts) 1 else 0) + (if (showStatus) 1 else 0)
+            listState.animateScrollToItem(targetIndex)
         }
     }
 
@@ -112,18 +144,14 @@ fun EmergencyAssistanceScreen(
                         .fillMaxWidth()
                         .statusBarsPadding()
                         .height(56.dp)
-                        .padding(horizontal = 26.dp),
+                        .padding(start = 26.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppBackButton(onBackButtonPressed = onBackClick)
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(6.dp))
-                            .clickable { viewModel.setVehicleSheetOpen(true) }
+                            .clickable(enabled = uiState.canSwitchVehicle) { viewModel.setVehicleSheetOpen(true) }
                             .padding(vertical = 4.dp)
                     ) {
                         Text(
@@ -157,116 +185,154 @@ fun EmergencyAssistanceScreen(
                             )
                         }
                     }
+
+                    if (uiState.messages.isNotEmpty()) {
+                        var showConversationMenu by remember(selectedVehicleId) { mutableStateOf(false) }
+                        Box {
+                            IconButton(
+                                onClick = { showConversationMenu = true },
+                                enabled = uiState.canChangeConversation
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_more_vert),
+                                    contentDescription = "Conversation options"
+                                )
+                            }
+                            AppDropdownMenu(
+                                expanded = showConversationMenu,
+                                onDismissRequest = { showConversationMenu = false }
+                            ) {
+                                AppDropdownMenuOption(
+                                    label = "Delete conversation",
+                                    onClick = {
+                                        showConversationMenu = false
+                                        keyboardController?.hide()
+                                        showClearConfirmation = true
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            // Center Content: Hero Empty State or Chat Transcript
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                if (uiState.messages.isEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 26.dp, vertical = 28.dp),
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        val displayName = uiState.userName.ifBlank { "Vehicle Owner" }
-                        Text(
-                            text = "Hi, $displayName",
-                            fontFamily = interFont,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = 22.sp,
-                            letterSpacing = 0.32.sp,
-                            color = Color(0xFF607181)
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    color = Color(0xFF682BF7),
-                                    shape = RoundedCornerShape(
-                                        topStart = 16.dp,
-                                        topEnd = 16.dp,
-                                        bottomEnd = 16.dp,
-                                        bottomStart = 0.dp
-                                    )
-                                )
-                                .padding(horizontal = 16.dp, vertical = 9.dp)
-                        ) {
-                            Text(
-                                text = "AI Assistance",
-                                fontFamily = interFont,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                lineHeight = 18.sp,
-                                letterSpacing = 0.28.sp,
-                                color = Color.White
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        Text(
-                            text = buildAnnotatedString {
-                                withStyle(SpanStyle(color = Color(0xFF607181))) {
-                                    append("For Your ")
-                                }
-                                withStyle(SpanStyle(color = Color(0xFF1A232C))) {
-                                    append("Vehicle\nEmergency ")
-                                }
-                                withStyle(SpanStyle(color = Color(0xFF607181))) {
-                                    append("Situations.")
-                                }
-                            },
-                            fontFamily = interFont,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = 32.sp,
-                            letterSpacing = 0.26.sp
-                        )
-                    }
-                } else {
-                    LazyColumn(
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                val historyError = uiState.conversationError
+                val vehiclesError = uiState.vehiclesError
+                when {
+                    uiState.selectedVehicle == null && uiState.isVehiclesLoading -> AppLoader(message = "Loading vehicles…")
+                    uiState.selectedVehicle == null && vehiclesError != null -> AppErrorScreen(
+                        errorMessage = vehiclesError,
+                        action = viewModel::loadUserVehicles
+                    )
+                    uiState.isConversationLoading -> AppLoader(message = "Loading conversation…")
+                    historyError != null -> AppErrorScreen(errorMessage = historyError, action = viewModel::loadConversation)
+                    else -> LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                        contentPadding = PaddingValues(horizontal = 26.dp, vertical = 22.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(uiState.messages, key = { it.id }) { msg ->
-                            EmergencyMessageBubble(message = msg)
+                        item(key = "intro") {
+                            EmergencyAssistanceIntro(
+                                userName = uiState.userName,
+                                showGreeting = uiState.messages.isEmpty() && !uiState.isSending
+                            )
                         }
-                        if (uiState.isSending) {
-                            item {
-                                Surface(
-                                    color = Color.White,
-                                    shape = RoundedCornerShape(
-                                        topStart = 16.dp,
-                                        topEnd = 16.dp,
-                                        bottomEnd = 16.dp,
-                                        bottomStart = 0.dp
-                                    ),
-                                    modifier = Modifier.widthIn(max = 260.dp)
-                                ) {
-                                    Text(
-                                        text = "Checking safety steps...",
-                                        fontFamily = interFont,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium,
+                        if (uiState.selectedVehicle == null) {
+                            item(key = "no-vehicles") {
+                                Text(
+                                    text = "Add a vehicle in My Vehicles to start a conversation.",
+                                    fontFamily = interFont,
+                                    fontSize = 13.sp,
+                                    color = Color(0xFF607181)
+                                )
+                            }
+                        }
+                        if (showQuickPrompts) {
+                            item(key = "quick-prompts") {
+                                EmergencyQuickPrompts(
+                                    prompts = uiState.quickPrompts.orEmpty(),
+                                    isLoading = uiState.isQuickPromptsLoading,
+                                    errorMessage = uiState.quickPromptsError,
+                                    onRetry = viewModel::loadQuickPrompts,
+                                    onSelect = { viewModel.sendMessage(overrideText = it) }
+                                )
+                            }
+                        }
+                        itemsIndexed(uiState.messages, key = { _, message -> "message-${message.id}" }) { index, message ->
+                            val nextMessage = uiState.messages.getOrNull(index + 1)
+                            EmergencyMessageBubble(
+                                message = message,
+                                selectedReply = nextMessage?.takeIf { it.isFromUser }?.text,
+                                canChooseReply = nextMessage == null && uiState.canChangeConversation,
+                                onChooseReply = { viewModel.sendMessage(overrideText = it) },
+                                getPhoto = viewModel::getPhoto
+                            )
+                        }
+                        if (showStatus) {
+                            item(key = "status") {
+                                when {
+                                    uiState.isSending -> Text(
+                                        text = "Checking safety steps…",
                                         color = Color(0xFF607181),
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                                        fontFamily = interFont,
+                                        fontSize = 13.sp
+                                    )
+                                    uiState.isClearing -> Text(
+                                        text = "Clearing conversation…",
+                                        color = Color(0xFF607181),
+                                        fontFamily = interFont,
+                                        fontSize = 13.sp
+                                    )
+                                    clearError != null -> AppErrorScreen(
+                                        errorMessage = "Could not clear the conversation.\n$clearError",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        compact = true,
+                                        action = { showClearConfirmation = true }
+                                    )
+                                    sendError != null -> AppErrorScreen(
+                                        errorMessage = "Could not send the message.\n$sendError",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        compact = true,
+                                        action = viewModel::retrySend
                                     )
                                 }
                             }
                         }
                     }
                 }
+            }
+
+            uiState.pendingPhoto?.let { photo ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White)
+                        .padding(start = 26.dp, end = 18.dp, top = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Image(
+                        bitmap = remember(photo) { photo.decodeToImageBitmap() },
+                        contentDescription = "Selected photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(52.dp).clip(RoundedCornerShape(8.dp))
+                    )
+                    TextButton(onClick = { viewModel.setPendingPhoto(null) }) {
+                        Text("Remove photo", color = Color(0xFF682BF7), fontFamily = interFont)
+                    }
+                }
+            }
+
+            if (uiState.isDraftTooLong) {
+                Text(
+                    text = "Messages can be up to 2,000 characters.",
+                    modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 26.dp, vertical = 6.dp),
+                    fontFamily = interFont,
+                    fontSize = 12.sp,
+                    color = Color(0xFFC62828)
+                )
             }
 
             // Bottom Composer Bar matching Figma 20:3018
@@ -285,12 +351,15 @@ fun EmergencyAssistanceScreen(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .clickable { viewModel.setQuickActionsSheetOpen(true) },
+                            .clickable(enabled = selectedVehicleId != null, role = Role.Button) {
+                                keyboardController?.hide()
+                                showPhotoSheet = true
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
                             painter = painterResource(Res.drawable.ic_add_purple),
-                            contentDescription = "Quick prompts and AI settings",
+                            contentDescription = "Add a photo",
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -311,7 +380,11 @@ fun EmergencyAssistanceScreen(
                         ) {
                             if (uiState.inputText.isEmpty()) {
                                 Text(
-                                    text = "Yellow Warning Light",
+                                    text = when {
+                                        uiState.selectedVehicle == null -> "Select a vehicle to start"
+                                        uiState.pendingPhoto != null -> "Add a message"
+                                        else -> "Yellow Warning Light"
+                                    },
                                     fontFamily = interFont,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Normal,
@@ -324,6 +397,7 @@ fun EmergencyAssistanceScreen(
                                 value = uiState.inputText,
                                 onValueChange = { viewModel.onInputChange(it) },
                                 modifier = Modifier.fillMaxWidth(),
+                                enabled = uiState.selectedVehicle != null,
                                 textStyle = TextStyle(
                                     fontFamily = interFont,
                                     fontSize = 14.sp,
@@ -346,33 +420,17 @@ fun EmergencyAssistanceScreen(
 
                         Box(
                             modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .clickable { viewModel.triggerVoiceHint() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Image(
-                                painter = painterResource(Res.drawable.ic_mic_dark),
-                                contentDescription = "Voice assistance",
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(6.dp))
-
-                        Box(
-                            modifier = Modifier
                                 .size(32.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    color = if (!uiState.isSending) {
+                                    color = if (canSend) {
                                         Color(0xFF682BF7)
                                     } else {
                                         Color(0xFF682BF7).copy(alpha = 0.6f)
                                     },
                                     shape = CircleShape
                                 )
-                                .clickable(enabled = !uiState.isSending) {
+                                .clickable(enabled = canSend, role = Role.Button) {
                                     keyboardController?.hide()
                                     viewModel.sendMessage()
                                 },
@@ -389,115 +447,81 @@ fun EmergencyAssistanceScreen(
             }
         }
 
-        // Vehicle Picker Modal Sheet
         if (uiState.isVehicleSheetOpen) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            var draftVehicleId by remember { mutableStateOf<Int?>(null) }
+            val selectedVehicle = uiState.vehicles.firstOrNull {
+                it.id == (draftVehicleId ?: uiState.selectedVehicle?.id)
+            }
+            val closeSheet = { viewModel.setVehicleSheetOpen(false) }
             ModalBottomSheet(
-                onDismissRequest = { viewModel.setVehicleSheetOpen(false) },
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(top = 48.dp),
+                onDismissRequest = closeSheet,
+                modifier = Modifier.statusBarsPadding().padding(top = 48.dp),
                 sheetState = sheetState,
                 dragHandle = { FigmaDragHandle() },
                 shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
                 containerColor = Color.White,
                 contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 24.dp)
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Assistance For",
+                        text = "Switch Vehicle",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         fontFamily = interFont,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.32.sp,
                         color = Color(0xFF1A232C)
                     )
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    if (uiState.vehicles.isEmpty()) {
-                        Text(
-                            text = if (uiState.isVehiclesLoading) {
-                                "Loading your vehicles..."
-                            } else {
-                                "No saved vehicles yet. Add a vehicle on Home to tailor emergency advice."
-                            },
+                    val vehiclesError = uiState.vehiclesError
+                    when {
+                        uiState.isVehiclesLoading -> AppLoader(
+                            modifier = Modifier.height(145.dp),
+                            message = "Loading your vehicles…"
+                        )
+                        vehiclesError != null -> AppErrorScreen(
+                            errorMessage = vehiclesError,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            compact = true,
+                            action = viewModel::loadUserVehicles
+                        )
+                        uiState.vehicles.isEmpty() -> Text(
+                            text = "No saved vehicles yet. Add a vehicle on Home to tailor emergency advice.",
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             fontFamily = interFont,
                             fontSize = 13.sp,
-                            color = Color(0xFF607181),
-                            modifier = Modifier.padding(vertical = 12.dp)
+                            color = Color(0xFF607181)
                         )
-                    } else {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f, fill = false)
-                                .verticalScroll(rememberScrollState()),
+                        else -> LazyColumn(
+                            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().selectableGroup(),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            uiState.vehicles.forEach { vehicle ->
-                                val isSelected = uiState.selectedVehicle?.id == vehicle.id
-                                Card(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { viewModel.selectVehicle(vehicle) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = if (isSelected) Color(0xFFF6F2FF) else Color(0xFFF5F7FA)
-                                    ),
-                                    border = BorderStroke(
-                                        width = 1.dp,
-                                        color = if (isSelected) Color(0xFF682BF7) else Color(0xFFEBEBF0)
-                                    ),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = viewModel.formatVehicleLabel(vehicle),
-                                                fontFamily = interFont,
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = Color(0xFF1A232C)
-                                            )
-                                            Spacer(modifier = Modifier.height(2.dp))
-                                            Text(
-                                                text = "${vehicle.year} • ${vehicle.fuelType} • ${vehicle.gearType}",
-                                                fontFamily = interFont,
-                                                fontSize = 12.sp,
-                                                color = Color(0xFF607181)
-                                            )
-                                        }
-                                        Image(
-                                            painter = painterResource(
-                                                if (isSelected) Res.drawable.ic_radio_checked else Res.drawable.ic_radio_unchecked
-                                            ),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
+                            items(uiState.vehicles, key = { it.id }) { vehicle ->
+                                VehicleSelectionCard(
+                                    vehicle = vehicle,
+                                    selected = selectedVehicle?.id == vehicle.id,
+                                    loadVehiclePhoto = viewModel::getVehiclePhoto,
+                                    onClick = { draftVehicleId = vehicle.id }
+                                )
                             }
                         }
                     }
+                    SheetFooterBar(
+                        actionLabel = "Continue",
+                        onBack = closeSheet,
+                        actionEnabled = selectedVehicle != null && vehiclesError == null &&
+                            !uiState.isVehiclesLoading && uiState.canSwitchVehicle,
+                        onAction = { selectedVehicle?.let(viewModel::selectVehicle) }
+                    )
                 }
             }
         }
 
-        // Quick Prompts & AI Settings Modal Sheet (opened by + button)
-        if (uiState.isQuickActionsSheetOpen) {
+        // Photo sources
+        if (showPhotoSheet) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
-                onDismissRequest = { viewModel.setQuickActionsSheetOpen(false) },
+                onDismissRequest = { showPhotoSheet = false },
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(top = 48.dp),
@@ -510,302 +534,341 @@ fun EmergencyAssistanceScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp)
                         .padding(bottom = 24.dp)
                 ) {
                     Text(
-                        text = "Quick Emergency Help",
+                        text = "Add a photo",
                         fontFamily = interFont,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.32.sp,
                         color = Color(0xFF1A232C)
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        viewModel.quickEmergencyPrompts.forEach { prompt ->
-                            Surface(
-                                color = Color(0xFFF1F3F9),
-                                shape = RoundedCornerShape(20.dp),
-                                border = BorderStroke(1.dp, Color(0xFFE2E6EE)),
-                                modifier = Modifier.clickable { viewModel.sendQuickPrompt(prompt) }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    EmergencyPhotoSource.entries.forEach { source ->
+                        Surface(
+                            onClick = {
+                                val vehicleId = selectedVehicleId ?: return@Surface
+                                scope.launch {
+                                    sheetState.hide()
+                                    showPhotoSheet = false
+                                    photoVehicleId = vehicleId
+                                    launchPhotoPicker(source)
+                                }
+                            },
+                            enabled = selectedVehicleId != null,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFF1F3F9)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = prompt,
-                                    fontFamily = interFont,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF1A232C),
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.setApiKeySheetOpen(true) },
-                        shape = RoundedCornerShape(10.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF6F2FF)),
-                        border = BorderStroke(1.dp, Color(0xFFDCD0FF)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = if (uiState.hasApiKey) "Gemini AI Connected" else "Set Gemini API Key",
+                                    text = when (source) {
+                                        EmergencyPhotoSource.Camera -> "Camera"
+                                        EmergencyPhotoSource.Gallery -> "Gallery"
+                                    },
+                                    modifier = Modifier.weight(1f),
                                     fontFamily = interFont,
                                     fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontWeight = FontWeight.Medium,
                                     color = Color(0xFF1A232C)
                                 )
-                                Text(
-                                    text = if (uiState.hasApiKey) {
-                                        "Using gemini-3.5-flash • Tap to update or clear"
-                                    } else {
-                                        "Optional • Enables live Gemini roadside diagnostics"
-                                    },
-                                    fontFamily = interFont,
-                                    fontSize = 12.sp,
-                                    color = Color(0xFF607181)
+                                Image(
+                                    painter = painterResource(Res.drawable.ic_chevron_right_figma),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
-                            Text(
-                                text = if (uiState.hasApiKey) "Edit" else "Add",
-                                fontFamily = interFont,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF682BF7)
-                            )
                         }
-                    }
-
-                    if (uiState.messages.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Surface(
-                            color = Color(0xFFFFF5F5),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFFD6D6)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { viewModel.clearConversation() }
-                        ) {
-                            Text(
-                                text = "Clear Current Conversation",
-                                fontFamily = interFont,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFFC62828),
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(4.dp))
                     }
                 }
             }
         }
 
-        // Gemini API Key Sheet
-        if (uiState.isApiKeySheetOpen) {
-            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-            ModalBottomSheet(
-                onDismissRequest = { viewModel.setApiKeySheetOpen(false) },
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(top = 48.dp),
-                sheetState = sheetState,
-                dragHandle = { FigmaDragHandle() },
-                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
-                containerColor = Color.White,
-                contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 24.dp)
-                ) {
-                    Text(
-                        text = "Gemini API Key",
-                        fontFamily = interFont,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF1A232C)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Stored privately on your device to power live AI responses via gemini-3.5-flash.",
-                        fontFamily = interFont,
-                        fontSize = 12.sp,
-                        color = Color(0xFF607181)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = uiState.apiKeyInput,
-                        onValueChange = { viewModel.onApiKeyInputChange(it) },
-                        placeholder = { Text("Paste Gemini API key", fontFamily = interFont, fontSize = 13.sp) },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFF682BF7),
-                            unfocusedBorderColor = Color(0xFFD5DCE4)
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            color = Color(0xFFF1F3F9),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { viewModel.setApiKeySheetOpen(false) }
-                        ) {
-                            Box(
-                                modifier = Modifier.padding(vertical = 13.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "Cancel",
-                                    fontFamily = interFont,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF607181)
-                                )
-                            }
-                        }
-                        Surface(
-                            color = Color(0xFF682BF7),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { viewModel.saveApiKey() }
-                        ) {
-                            Box(
-                                modifier = Modifier.padding(vertical = 13.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "Save Key",
-                                    fontFamily = interFont,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.White
-                                )
-                            }
-                        }
+        if (showClearConfirmation) {
+            AlertDialog(
+                onDismissRequest = { showClearConfirmation = false },
+                title = { Text("Clear conversation?", fontFamily = interFont) },
+                text = { Text("This will delete the chat history for this vehicle.", fontFamily = interFont) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showClearConfirmation = false
+                        viewModel.clearConversation()
+                    }) {
+                        Text("OK", fontFamily = interFont, color = Color(0xFFC62828))
                     }
-                }
-            }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showClearConfirmation = false }) {
+                        Text("Cancel", fontFamily = interFont, color = Color(0xFF607181))
+                    }
+                },
+                containerColor = Color.White
+            )
         }
 
         BaseToastHost(viewModel = viewModel)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EmergencyMessageBubble(message: EmergencyChatMessage) {
+private fun EmergencyQuickPrompts(
+    prompts: List<EmergencyQuickPromptDto>,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onRetry: () -> Unit,
+    onSelect: (String) -> Unit
+) {
+    if (prompts.isEmpty() && !isLoading && errorMessage == null) return
+
+    val interFont = getInterFontFamily()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            text = "Quick Emergency Help",
+            fontFamily = interFont,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFF1A232C)
+        )
+        when {
+            isLoading -> AppLoader(modifier = Modifier.height(132.dp), message = "Loading quick prompts…")
+            errorMessage != null -> AppErrorScreen(
+                errorMessage = errorMessage,
+                modifier = Modifier.fillMaxWidth(),
+                compact = true,
+                action = onRetry
+            )
+            else -> FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                prompts.forEach { prompt ->
+                    EmergencyReplyChip(
+                        label = prompt.title,
+                        onClick = { onSelect(prompt.prompt) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmergencyAssistanceIntro(userName: String, showGreeting: Boolean) {
+    val interFont = getInterFontFamily()
+    Column {
+        if (showGreeting) {
+            Text(
+                text = "Hi, ${userName.ifBlank { "Vehicle Owner" }}",
+                fontFamily = interFont,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF607181)
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+        }
+        Surface(
+            color = Color(0xFF682BF7),
+            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 16.dp)
+        ) {
+            Text(
+                text = "AI Assistance",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                fontFamily = interFont,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White
+            )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(color = Color(0xFF607181))) { append("For Your ") }
+                withStyle(SpanStyle(color = Color(0xFF1A232C))) { append("Vehicle\nEmergency ") }
+                withStyle(SpanStyle(color = Color(0xFF607181))) { append("Situations.") }
+            },
+            fontFamily = interFont,
+            fontSize = 26.sp,
+            lineHeight = 32.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EmergencyMessageBubble(
+    message: EmergencyChatMessage,
+    selectedReply: String?,
+    canChooseReply: Boolean,
+    onChooseReply: (String) -> Unit,
+    getPhoto: suspend (String) -> ByteArray?
+) {
     val interFont = getInterFontFamily()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (message.isFromUser) Arrangement.End else Arrangement.Start
     ) {
-        if (message.isFromUser) {
-            Surface(
-                color = Color(0xFF682BF7),
-                shape = RoundedCornerShape(
-                    topStart = 16.dp,
-                    topEnd = 16.dp,
-                    bottomStart = 16.dp,
-                    bottomEnd = 2.dp
-                ),
-                modifier = Modifier.widthIn(max = 290.dp)
-            ) {
-                Text(
-                    text = message.text,
-                    fontFamily = interFont,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    lineHeight = 20.sp,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                )
+        Column(
+            horizontalAlignment = if (message.isFromUser) Alignment.End else Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (!message.isFromUser) {
+                message.urgency?.let { EmergencyUrgencyBadge(it) }
             }
-        } else {
-            Surface(
-                color = Color.White,
-                shape = RoundedCornerShape(
-                    topStart = 16.dp,
-                    topEnd = 16.dp,
-                    bottomEnd = 16.dp,
-                    bottomStart = 2.dp
-                ),
-                shadowElevation = 1.dp,
-                modifier = Modifier.widthIn(max = 310.dp)
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+            if (message.text.isNotBlank()) {
+                if (message.isFromUser) {
+                    Surface(
+                        color = Color.White,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.widthIn(max = 290.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    color = Color(0xFF682BF7),
-                                    shape = RoundedCornerShape(
-                                        topStart = 8.dp,
-                                        topEnd = 8.dp,
-                                        bottomEnd = 8.dp,
-                                        bottomStart = 0.dp
-                                    )
-                                )
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                        ) {
-                            Text(
-                                text = "AI Assistance",
-                                fontFamily = interFont,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White
-                            )
-                        }
-                        if (!message.modelUsed.isNullOrBlank()) {
-                            Text(
-                                text = message.modelUsed,
-                                fontFamily = interFont,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color(0xFF607181)
-                            )
-                        }
+                        Text(
+                            text = message.text,
+                            fontFamily = interFont,
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp,
+                            color = Color(0xFF1A232C),
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
+                        )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                } else {
                     Text(
                         text = message.text,
                         fontFamily = interFont,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Normal,
+                        fontSize = 13.sp,
                         lineHeight = 20.sp,
-                        color = Color(0xFF1A232C)
+                        color = Color(0xFF1A232C),
+                        modifier = Modifier.widthIn(max = 320.dp)
                     )
                 }
             }
+            if (message.photo != null || message.photoUrl != null) {
+                EmergencyMessagePhoto(message, getPhoto)
+            }
+            if (!message.isFromUser) {
+                EmergencyInstructions("Temporary actions", message.temporaryActions)
+                EmergencyInstructions("Urgent checks", message.urgentChecks)
+            }
+            if (!message.isFromUser && message.suggestedReplies.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    message.suggestedReplies.forEach { reply ->
+                        EmergencyReplyChip(
+                            label = reply,
+                            selected = reply == selectedReply,
+                            enabled = canChooseReply,
+                            onClick = { onChooseReply(reply) }
+                        )
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun EmergencyReplyChip(
+    label: String,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) Color(0xFF1A232C) else Color(0xFFE4E7EE)
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            fontFamily = getInterFontFamily(),
+            fontSize = 12.sp,
+            color = if (selected) Color.White else Color(0xFF1A232C)
+        )
+    }
+}
+
+@Composable
+private fun EmergencyUrgencyBadge(urgency: EmergencyUrgency) {
+    val (background, foreground) = when (urgency) {
+        EmergencyUrgency.Low -> Color(0xFFE6F4ED) to Color(0xFF216645)
+        EmergencyUrgency.Medium -> Color(0xFFFFF2DB) to Color(0xFF805100)
+        EmergencyUrgency.High, EmergencyUrgency.Critical -> Color(0xFFFFE9E9) to Color(0xFFA32121)
+    }
+    Surface(color = background, shape = RoundedCornerShape(12.dp)) {
+        Text(
+            text = "${urgency.name} urgency",
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            fontFamily = getInterFontFamily(),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = foreground
+        )
+    }
+}
+
+@Composable
+private fun EmergencyInstructions(title: String, instructions: List<String>) {
+    if (instructions.isEmpty()) return
+
+    val interFont = getInterFontFamily()
+    Column(modifier = Modifier.widthIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, fontFamily = interFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1A232C))
+        instructions.forEach { instruction ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("•", fontFamily = interFont, fontSize = 13.sp, lineHeight = 19.sp, color = Color(0xFF1A232C))
+                Text(instruction, fontFamily = interFont, fontSize = 13.sp, lineHeight = 19.sp, color = Color(0xFF1A232C))
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmergencyMessagePhoto(message: EmergencyChatMessage, getPhoto: suspend (String) -> ByteArray?) {
+    var retryCount by remember(message.id, message.photoUrl) { mutableStateOf(0) }
+    var isLoading by remember(message.id, message.photoUrl, retryCount) { mutableStateOf(true) }
+    val bitmap by produceState<ImageBitmap?>(null, message.photo, message.photoUrl, retryCount) {
+        val bytes = message.photo ?: message.photoUrl?.let { getPhoto(it) }
+        value = bytes?.let {
+            withContext(Dispatchers.Default) { runCatching { it.decodeToImageBitmap() }.getOrNull() }
+        }
+        isLoading = false
+    }
+
+    val image = bitmap
+    when {
+        image != null -> Image(
+            bitmap = image,
+            contentDescription = "Attached photo",
+            modifier = Modifier.widthIn(max = 245.dp).heightIn(max = 178.dp).clip(RoundedCornerShape(8.dp))
+        )
+        isLoading -> Text(
+            text = "Loading photo…",
+            color = Color(0xFF607181),
+            fontFamily = getInterFontFamily(),
+            fontSize = 13.sp
+        )
+        message.photoUrl != null -> AppErrorScreen(
+            errorMessage = "Could not load the photo.",
+            modifier = Modifier.widthIn(max = 245.dp),
+            compact = true,
+            action = { retryCount++ }
+        )
+        else -> Text(
+            text = "Photo unavailable",
+            color = Color(0xFF607181),
+            fontFamily = getInterFontFamily(),
+            fontSize = 13.sp
+        )
     }
 }

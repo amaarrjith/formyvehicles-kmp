@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.example.project.data.model.UserVehicle
 import org.example.project.data.model.VehicleBrand
+import org.example.project.data.model.VehicleImageRequest
 import org.example.project.data.model.VehicleModel
 import org.example.project.data.model.VehicleType
 import org.example.project.data.settings.AuthPreferences
@@ -145,6 +146,8 @@ class HomeViewModel(
             }
         }
     }
+
+    internal suspend fun getVehiclePhoto(request: VehicleImageRequest) = vehicleRepository.getVehiclePhoto(request)
 
     fun getAvailableVehicleTypes() {
         viewModelScope.launch {

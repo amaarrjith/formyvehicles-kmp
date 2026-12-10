@@ -124,7 +124,8 @@ fun MyVehiclesScreen(
                         VehicleCard(
                             vehicle = vehicle,
                             onDeleteClick = { },
-                            onVehicleClick = onVehicleClick
+                            onVehicleClick = onVehicleClick,
+                            loadVehiclePhoto = viewModel::getVehiclePhoto
                         )
                     }
                 }

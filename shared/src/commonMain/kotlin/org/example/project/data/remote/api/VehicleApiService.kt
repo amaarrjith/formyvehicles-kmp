@@ -10,6 +10,8 @@ import org.example.project.data.model.AddVehicleInfoResponse
 import org.example.project.data.model.GenericContentRequest
 import org.example.project.data.model.VehicleBrand
 import org.example.project.data.model.VehicleBrandRequest
+import org.example.project.data.model.VehicleImageDto
+import org.example.project.data.model.VehicleImageRequest
 import org.example.project.data.model.VehicleInfoTypeModel
 import org.example.project.data.model.VehicleInfoTypesResponse
 import org.example.project.data.model.VehicleModel
@@ -25,6 +27,8 @@ interface VehicleApiService {
     suspend fun getVehicleModels(
         request: VehicleModelRequest
     ): NetworkResult<List<VehicleModel>>
+    suspend fun getVehicleImage(request: VehicleImageRequest): NetworkResult<VehicleImageDto>
+    suspend fun downloadVehicleImage(url: String): ByteArray?
     suspend fun addVehicleInfo(
         request: AddVehicleInfoRequest
     ): NetworkResult<AddVehicleInfoResponse>

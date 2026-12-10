@@ -42,6 +42,7 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.client.cio)
@@ -62,6 +63,9 @@ kotlin {
             // Koin Dependency Injection
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
+
+            implementation("io.coil-kt.coil3:coil-compose:3.3.0")
+            implementation("io.coil-kt.coil3:coil-network-ktor3:3.3.0")
 
             // Phone Number Validation
             implementation(libs.libphonenumber)

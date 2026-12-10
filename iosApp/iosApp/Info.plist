@@ -4,6 +4,8 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo to attach to your emergency assistance message.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app requires location access to display your current City, District, and State.</string>
 	<key>NSAppTransportSecurity</key>

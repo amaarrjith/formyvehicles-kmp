@@ -11,10 +11,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,6 +48,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,24 +73,33 @@ fun AppTabBar(
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val isGuest = isGuestUser()
+    val isEmergencyTab = selectedTab == 1 && !isGuest
+    val isEmergencyKeyboardVisible = isEmergencyTab && WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().then(if (isEmergencyTab) Modifier.imePadding() else Modifier),
         containerColor = Color.White,
         bottomBar = {
-            BottomTabBar(
-                selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it }
-            )
+            if (!isEmergencyKeyboardVisible) {
+                BottomTabBar(
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it }
+                )
+            }
         }
     ) { paddingValues ->
         AppBackHandler(enabled = true) {
-            // Do nothing on back gesture to prevent returning to previous screen
+            when {
+                isEmergencyKeyboardVisible -> keyboardController?.hide()
+                isEmergencyTab -> selectedTab = 0
+            }
         }
+        val bottomPadding = paddingValues.calculateBottomPadding()
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = paddingValues.calculateBottomPadding())
+                .padding(bottom = bottomPadding)
         ) {
             if (isGuest) {
                 when (selectedTab) {
@@ -115,7 +129,7 @@ fun AppTabBar(
                         onViewAllClick = onViewAllClick
                     )
                     1 -> EmergencyAssistanceScreen(
-                        onBackClick = { selectedTab = 0 }
+
                     )
                     2 -> ComingSoonScreen(title = "Shops & Services")
                     3 -> org.example.project.ui.OthersScreen(
