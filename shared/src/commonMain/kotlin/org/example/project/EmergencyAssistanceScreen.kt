@@ -1,7 +1,10 @@
 package org.example.project
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -220,12 +224,12 @@ fun EmergencyAssistanceScreen(
                 val historyError = uiState.conversationError
                 val vehiclesError = uiState.vehiclesError
                 when {
-                    uiState.selectedVehicle == null && uiState.isVehiclesLoading -> AppLoader(message = "Loading vehicles…")
+                    uiState.selectedVehicle == null && uiState.isVehiclesLoading -> EmergencyConversationShimmer()
                     uiState.selectedVehicle == null && vehiclesError != null -> AppErrorScreen(
                         errorMessage = vehiclesError,
                         action = viewModel::loadUserVehicles
                     )
-                    uiState.isConversationLoading -> AppLoader(message = "Loading conversation…")
+                    uiState.isConversationLoading -> EmergencyConversationShimmer()
                     historyError != null -> AppErrorScreen(errorMessage = historyError, action = viewModel::loadConversation)
                     else -> LazyColumn(
                         state = listState,
@@ -273,29 +277,22 @@ fun EmergencyAssistanceScreen(
                         if (showStatus) {
                             item(key = "status") {
                                 when {
-                                    uiState.isSending -> Text(
-                                        text = "Checking safety steps…",
-                                        color = Color(0xFF607181),
-                                        fontFamily = interFont,
-                                        fontSize = 13.sp
-                                    )
+                                    uiState.isSending -> EmergencyThinkingIndicator()
                                     uiState.isClearing -> Text(
                                         text = "Clearing conversation…",
                                         color = Color(0xFF607181),
                                         fontFamily = interFont,
                                         fontSize = 13.sp
                                     )
-                                    clearError != null -> AppErrorScreen(
-                                        errorMessage = "Could not clear the conversation.\n$clearError",
-                                        modifier = Modifier.fillMaxWidth(),
-                                        compact = true,
-                                        action = { showClearConfirmation = true }
+                                    clearError != null -> EmergencyChatErrorBanner(
+                                        message = "Could not clear conversation. $clearError",
+                                        actionLabel = "Retry",
+                                        onAction = { showClearConfirmation = true }
                                     )
-                                    sendError != null -> AppErrorScreen(
-                                        errorMessage = "Could not send the message.\n$sendError",
-                                        modifier = Modifier.fillMaxWidth(),
-                                        compact = true,
-                                        action = viewModel::retrySend
+                                    sendError != null -> EmergencyChatErrorBanner(
+                                        message = "Message not sent. $sendError",
+                                        actionLabel = "Retry",
+                                        onAction = viewModel::retrySend
                                     )
                                 }
                             }
@@ -305,22 +302,42 @@ fun EmergencyAssistanceScreen(
             }
 
             uiState.pendingPhoto?.let { photo ->
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(Color.White)
-                        .padding(start = 26.dp, end = 18.dp, top = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(start = 26.dp, end = 18.dp, top = 12.dp, bottom = 4.dp)
                 ) {
-                    Image(
-                        bitmap = remember(photo) { photo.decodeToImageBitmap() },
-                        contentDescription = "Selected photo",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(52.dp).clip(RoundedCornerShape(8.dp))
-                    )
-                    TextButton(onClick = { viewModel.setPendingPhoto(null) }) {
-                        Text("Remove photo", color = Color(0xFF682BF7), fontFamily = interFont)
+                    Box(modifier = Modifier.size(64.dp)) {
+                        Image(
+                            bitmap = remember(photo) { photo.decodeToImageBitmap() },
+                            contentDescription = "Selected photo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(10.dp))
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 6.dp, y = (-6).dp)
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF1A232C))
+                                .border(1.5.dp, Color.White, CircleShape)
+                                .clickable(role = Role.Button) {
+                                    viewModel.setPendingPhoto(null)
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "✕",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 10.sp
+                            )
+                        }
                     }
                 }
             }
@@ -336,7 +353,10 @@ fun EmergencyAssistanceScreen(
             }
 
             // Bottom Composer Bar matching Figma 20:3018
-            Surface(
+            val isInitialLoading = (uiState.selectedVehicle == null && uiState.isVehiclesLoading) ||
+                uiState.isConversationLoading
+            if (!isInitialLoading) {
+                Surface(
                 color = Color.White,
                 shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
@@ -347,11 +367,12 @@ fun EmergencyAssistanceScreen(
                         .padding(horizontal = 26.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val canAddPhoto = selectedVehicleId != null && uiState.pendingPhoto == null
                     Box(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .clickable(enabled = selectedVehicleId != null, role = Role.Button) {
+                            .clickable(enabled = canAddPhoto, role = Role.Button) {
                                 keyboardController?.hide()
                                 showPhotoSheet = true
                             },
@@ -360,6 +381,7 @@ fun EmergencyAssistanceScreen(
                         Image(
                             painter = painterResource(Res.drawable.ic_add_purple),
                             contentDescription = "Add a photo",
+                            colorFilter = if (canAddPhoto) null else androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFC5C6CC)),
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -445,6 +467,7 @@ fun EmergencyAssistanceScreen(
                     }
                 }
             }
+            }
         }
 
         if (uiState.isVehicleSheetOpen) {
@@ -474,9 +497,8 @@ fun EmergencyAssistanceScreen(
                     )
                     val vehiclesError = uiState.vehiclesError
                     when {
-                        uiState.isVehiclesLoading -> AppLoader(
-                            modifier = Modifier.height(145.dp),
-                            message = "Loading your vehicles…"
+                        uiState.isVehiclesLoading -> EmergencyVehiclesShimmer(
+                            modifier = Modifier.fillMaxWidth().height(145.dp)
                         )
                         vehiclesError != null -> AppErrorScreen(
                             errorMessage = vehiclesError,
@@ -637,7 +659,7 @@ private fun EmergencyQuickPrompts(
             color = Color(0xFF1A232C)
         )
         when {
-            isLoading -> AppLoader(modifier = Modifier.height(132.dp), message = "Loading quick prompts…")
+            isLoading -> EmergencyQuickPromptsShimmer()
             errorMessage != null -> AppErrorScreen(
                 errorMessage = errorMessage,
                 modifier = Modifier.fillMaxWidth(),
@@ -858,11 +880,10 @@ private fun EmergencyMessagePhoto(message: EmergencyChatMessage, getPhoto: suspe
             fontFamily = getInterFontFamily(),
             fontSize = 13.sp
         )
-        message.photoUrl != null -> AppErrorScreen(
-            errorMessage = "Could not load the photo.",
-            modifier = Modifier.widthIn(max = 245.dp),
-            compact = true,
-            action = { retryCount++ }
+        message.photoUrl != null -> EmergencyChatErrorBanner(
+            message = "Could not load photo",
+            actionLabel = "Retry",
+            onAction = { retryCount++ }
         )
         else -> Text(
             text = "Photo unavailable",
@@ -870,5 +891,222 @@ private fun EmergencyMessagePhoto(message: EmergencyChatMessage, getPhoto: suspe
             fontFamily = getInterFontFamily(),
             fontSize = 13.sp
         )
+    }
+}
+
+@Composable
+private fun EmergencyConversationShimmer() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 26.dp, vertical = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Intro greeting placeholder
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.55f)
+                .height(24.dp)
+                .shimmerEffect(RoundedCornerShape(6.dp))
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.8f)
+                .height(16.dp)
+                .shimmerEffect(RoundedCornerShape(6.dp))
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Alternating chat bubble placeholders
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.75f)
+                .height(64.dp)
+                .shimmerEffect(RoundedCornerShape(14.dp))
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.6f)
+                    .height(44.dp)
+                    .shimmerEffect(RoundedCornerShape(14.dp))
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.82f)
+                .height(84.dp)
+                .shimmerEffect(RoundedCornerShape(14.dp))
+        )
+    }
+}
+
+@Composable
+private fun EmergencyVehiclesShimmer(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        repeat(2) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .shimmerEffect(RoundedCornerShape(12.dp))
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EmergencyQuickPromptsShimmer() {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        val widths = listOf(120.dp, 150.dp, 105.dp, 140.dp, 115.dp)
+        widths.forEach { width ->
+            Box(
+                modifier = Modifier
+                    .size(width = width, height = 34.dp)
+                    .shimmerEffect(RoundedCornerShape(20.dp))
+            )
+        }
+    }
+}
+
+private val emergencyThinkingMessages = listOf(
+    "Checking safety steps…",
+    "Analyzing your vehicle details…",
+    "Scanning diagnostic possibilities…",
+    "Reviewing roadside precautions…",
+    "Evaluating symptom severity…",
+    "Preparing immediate action steps…",
+    "Checking common fault patterns…",
+    "Cross-referencing vehicle specs…",
+    "Organizing emergency checklist…",
+    "Formulating clear guidance…"
+)
+
+@Composable
+private fun EmergencyChatErrorBanner(
+    message: String,
+    actionLabel: String,
+    onAction: () -> Unit
+) {
+    val interFont = getInterFontFamily()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFFFEF2F2), RoundedCornerShape(12.dp))
+            .border(1.dp, Color(0xFFFECACA), RoundedCornerShape(12.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.weight(1f),
+            color = Color(0xFFB91C1C),
+            fontFamily = interFont,
+            fontSize = 12.sp,
+            lineHeight = 16.sp
+        )
+        Text(
+            text = actionLabel,
+            color = Color(0xFF682BF7),
+            fontFamily = interFont,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable(role = Role.Button, onClick = onAction)
+                .padding(horizontal = 6.dp, vertical = 4.dp)
+        )
+    }
+}
+
+@Composable
+private fun EmergencyThinkingIndicator() {
+    val interFont = getInterFontFamily()
+    var messageIndex by remember { mutableStateOf((emergencyThinkingMessages.indices).random()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(2200)
+            messageIndex = (messageIndex + 1) % emergencyThinkingMessages.size
+        }
+    }
+
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "thinkingDots")
+    val dot1Alpha by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(600),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "dot1"
+    )
+    val dot2Alpha by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(600, delayMillis = 200),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "dot2"
+    )
+    val dot3Alpha by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(600, delayMillis = 400),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "dot3"
+    )
+
+    Row(
+        modifier = Modifier
+            .background(Color(0xFFF5F3FF), RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(dot1Alpha, dot2Alpha, dot3Alpha).forEach { alpha ->
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF682BF7).copy(alpha = alpha))
+                )
+            }
+        }
+
+        androidx.compose.animation.AnimatedContent(
+            targetState = emergencyThinkingMessages[messageIndex],
+            transitionSpec = {
+                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300)) +
+                    androidx.compose.animation.slideInVertically { it / 3 }) togetherWith
+                    (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)) +
+                        androidx.compose.animation.slideOutVertically { -it / 3 })
+            },
+            label = "thinkingMessage"
+        ) { text ->
+            Text(
+                text = text,
+                color = Color(0xFF4C1D95),
+                fontFamily = interFont,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
     }
 }

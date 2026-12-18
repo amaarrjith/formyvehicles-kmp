@@ -85,23 +85,35 @@ fun HomeScreen(
 
             ModalBottomSheet(
                 onDismissRequest = {
-                    focusManager.clearFocus()
-                    viewModel.setSheetOpen(false)
+                    if (!uiState.isVehicleSubmitLoading) {
+                        focusManager.clearFocus()
+                        viewModel.setSheetOpen(false)
+                    }
                 },
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(top = 48.dp),
                 sheetState = sheetState,
+                sheetGesturesEnabled = !uiState.isVehicleSubmitLoading,
+                properties = ModalBottomSheetProperties(
+                    shouldDismissOnBackPress = !uiState.isVehicleSubmitLoading,
+                    shouldDismissOnClickOutside = !uiState.isVehicleSubmitLoading
+                ),
                 dragHandle = { FigmaDragHandle() },
-                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+                shape = RoundedCornerShape(
+                    topStart = 14.dp,
+                    topEnd = 14.dp
+                ),
                 containerColor = Color.White,
-                contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
+                contentWindowInsets = {
+                    BottomSheetDefaults.standardWindowInsets
+                }
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
-                        .padding(bottom = 24.dp)
+                        .padding(vertical = 24.dp)
                 ) {
                     Text(
                         text = "Add New Vehicle",
@@ -264,31 +276,18 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(top = 16.dp)
                     ) {
-                        Button(
+                        AppPrimaryButton(
+                            title = "Submit",
+                            enabled = uiState.isFormValid,
+                            isLoading = uiState.isVehicleSubmitLoading,
                             onClick = {
                                 viewModel.submitVehicle()
                             },
-                            enabled = uiState.isFormValid,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp),
-                            shape = RoundedCornerShape(30.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF682BF7),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(
-                                text = "Submit",
-                                fontSize = 16.sp,
-                                lineHeight = 24.sp,
-                                letterSpacing = 0.32.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
+                        )
 
                         TextButton(
                             onClick = { viewModel.setSheetOpen(false) },
+                            enabled = !uiState.isVehicleSubmitLoading,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp)
@@ -430,7 +429,7 @@ fun HomeScreenContent(
 
         when {
             uiState.isLoading -> {
-                AppLoader()
+                HomeScreenShimmer()
             }
             uiState.errorMessage!= null -> {
                 AppErrorScreen(
@@ -577,6 +576,99 @@ fun HomeScreenContent(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreenShimmer() {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        // Banner placeholder
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(170.dp)
+                .shimmerEffect(RoundedCornerShape(12.dp))
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        // Section header placeholder
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 110.dp, height = 20.dp)
+                    .shimmerEffect(RoundedCornerShape(6.dp))
+            )
+            Box(
+                modifier = Modifier
+                    .size(width = 72.dp, height = 16.dp)
+                    .shimmerEffect(RoundedCornerShape(6.dp))
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Vehicle cards placeholder
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            repeat(3) {
+                VehicleCardShimmer()
+            }
+        }
+    }
+}
+
+@Composable
+internal fun VehicleCardShimmer() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(0.8.dp, Color(0xFFEAECEF)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 117.dp)
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 133.dp, height = 97.dp)
+                    .shimmerEffect(RoundedCornerShape(8.dp))
+            )
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.55f)
+                        .height(16.dp)
+                        .shimmerEffect(RoundedCornerShape(6.dp))
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.75f)
+                        .height(16.dp)
+                        .shimmerEffect(RoundedCornerShape(6.dp))
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.45f)
+                        .height(14.dp)
+                        .shimmerEffect(RoundedCornerShape(6.dp))
+                )
             }
         }
     }

@@ -24,11 +24,11 @@ fun AppPrimaryButton(
     title: String,
     enabled: Boolean = false,
     isLoading: Boolean = false,
+    modifier: Modifier = Modifier.fillMaxWidth(),
     onClick: () -> Unit
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .height(50.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -62,7 +62,9 @@ fun AppPrimaryButton(
                 shape = RoundedCornerShape(30.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF682BF7),
-                    disabledContainerColor = Color(0xFF682BF7)
+                    disabledContainerColor = Color(0xFF682BF7).copy(alpha = 0.4f),
+                    contentColor = Color.White,
+                    disabledContentColor = Color.White.copy(alpha = 0.7f)
                 )
             ) {
                 Text(

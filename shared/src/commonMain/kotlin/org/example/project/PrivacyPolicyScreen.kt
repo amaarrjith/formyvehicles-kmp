@@ -298,13 +298,12 @@ private fun LegalTabContent(
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = onRetry,
-                    shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
-                ) {
-                    Text("Retry", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                }
+                AppPrimaryButton(
+                    title = "Retry",
+                    enabled = true,
+                    modifier = Modifier.fillMaxWidth(0.5f),
+                    onClick = onRetry
+                )
             }
         }
         is PrivacyUiState.Idle -> Unit

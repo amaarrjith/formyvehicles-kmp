@@ -92,13 +92,15 @@ fun MyVehiclesScreen(
             }
 
             if (uiState.isLoading) {
-                Box(
+                Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    AppLoader(message = "Loading your vehicles...")
+                    repeat(4) {
+                        VehicleCardShimmer()
+                    }
                 }
             } else if (uiState.vehicleList.isEmpty()) {
                 Box(

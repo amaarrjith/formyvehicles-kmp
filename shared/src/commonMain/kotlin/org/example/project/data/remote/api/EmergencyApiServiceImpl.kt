@@ -70,11 +70,18 @@ class EmergencyApiServiceImpl(
     override suspend fun getPhoto(url: String): ByteArray? {
         return try {
             val attachmentUrl = resolveAttachmentUrl(url, Url(BASE_URL)) ?: return null
+            println("EmergencyApiServiceImpl.getPhoto: requesting $attachmentUrl")
             val response = photoClient.get(attachmentUrl)
-            if (response.status.isSuccess()) response.body<ByteArray>() else null
+            if (response.status.isSuccess()) {
+                response.body<ByteArray>()
+            } else {
+                println("EmergencyApiServiceImpl.getPhoto: failed status=${response.status} url=$attachmentUrl")
+                null
+            }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            println("EmergencyApiServiceImpl.getPhoto: error=${error.message} url=$url")
             null
         }
     }

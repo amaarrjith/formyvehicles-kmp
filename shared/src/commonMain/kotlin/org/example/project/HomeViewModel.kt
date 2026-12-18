@@ -22,6 +22,7 @@ import org.example.project.network.NetworkResult
  */
 data class HomeUiState(
     val isLoading: Boolean = false,
+    val isVehicleSubmitLoading: Boolean = false,
     val errorMessage: String? = null,
     val userName: String = "",
     val vehicleList: List<UserVehicle> = emptyList(),
@@ -313,6 +314,7 @@ class HomeViewModel(
 
         if (state.isFormValid) {
             viewModelScope.launch {
+                _uiState.update { it.copy(isVehicleSubmitLoading = true) }
                 val result = userRepository.addUserVehicles(
                     registrationNumber = state.regNumber,
                     vehicleTypeId = state.selectedVehicleType.id,
@@ -326,11 +328,12 @@ class HomeViewModel(
                     is NetworkResult.Success -> {
                         if(result.data.isVehicleAdded) {
                             getUserVehicles()
-                            _uiState.update { it.copy(isSheetOpen = false) }
+                            _uiState.update { it.copy(isVehicleSubmitLoading = false, isSheetOpen = false) }
                             showSuccessToast("${result.data.vehicle.registrationNumber} Added Successfully")
                         }
                     }
                     is NetworkResult.Error -> {
+                        _uiState.update { it.copy(isVehicleSubmitLoading = false) }
                         showErrorToast(result.message, "Add Vehicle")
                     }
                 }

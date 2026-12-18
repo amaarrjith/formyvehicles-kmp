@@ -174,26 +174,12 @@ internal fun SheetFooterBar(
                     )
                 }
 
-                Button(
-                    onClick = onAction,
+                AppPrimaryButton(
+                    title = actionLabel,
                     enabled = actionEnabled,
-                    modifier = Modifier
-                        .height(48.dp)
-                        .width(166.dp),
-                    shape = RoundedCornerShape(30.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF682BF7),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text(
-                        text = actionLabel,
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        letterSpacing = 0.32.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                    modifier = Modifier.width(166.dp),
+                    onClick = onAction
+                )
             }
         }
     }

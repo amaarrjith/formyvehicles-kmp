@@ -328,7 +328,28 @@ class EmergencyAssistanceViewModel(
 
     private fun send(message: PendingEmergencyMessage) {
         retryMessage = message
-        _uiState.update { it.copy(isSending = true, sendError = null, clearConversationError = null) }
+        val optimisticId = "pending-${message.requestId}"
+        val optimisticMessage = EmergencyChatMessage(
+            id = optimisticId,
+            text = message.text,
+            isFromUser = true,
+            photo = message.photo
+        )
+        _uiState.update { current ->
+            val updatedMessages = if (current.messages.any { it.id == optimisticId }) {
+                current.messages
+            } else {
+                current.messages + optimisticMessage
+            }
+            current.copy(
+                inputText = if (current.inputText == message.draftText) "" else current.inputText,
+                pendingPhoto = current.pendingPhoto.takeUnless { it === message.photo },
+                messages = updatedMessages,
+                isSending = true,
+                sendError = null,
+                clearConversationError = null
+            )
+        }
 
         viewModelScope.launch {
             val result = emergencyRepository.sendMessage(message.text, message.photo, message.vehicleId, message.requestId)
@@ -337,11 +358,12 @@ class EmergencyAssistanceViewModel(
                     retryMessage = null
                     val turn = result.data
                     _uiState.update { current ->
+                        val baseMessages = current.messages.filterNot { it.id == optimisticId }
                         val transcript = if (turn.messages.isEmpty()) {
                             val sent = turn.userMessage.toChatMessage(localPhoto = message.photo)
-                            (current.messages + sent + turn.assistantMessage.toChatMessage()).distinctBy { it.id }
+                            (baseMessages + sent + turn.assistantMessage.toChatMessage()).distinctBy { it.id }
                         } else {
-                            val localPhotos = current.messages.associate { it.id to it.photo }
+                            val localPhotos = baseMessages.associate { it.id to it.photo }
                             turn.messages.map { savedMessage ->
                                 savedMessage.toChatMessage(
                                     localPhoto = if (savedMessage.id == turn.userMessage.id) message.photo
@@ -350,12 +372,6 @@ class EmergencyAssistanceViewModel(
                             }
                         }
                         current.copy(
-                            inputText = if (current.inputText == message.draftText) {
-                                ""
-                            } else {
-                                current.inputText
-                            },
-                            pendingPhoto = current.pendingPhoto.takeUnless { it === message.photo },
                             messages = transcript,
                             isSending = false
                         )

@@ -226,7 +226,12 @@ fun VehicleStatusScreen(
             }
 
             if (uiState.isLoading) {
-                AppLoader(message = "Generating status timeline...")
+                VehicleStatusTimelineShimmer(
+                    modifier = Modifier
+                        .padding(horizontal = 22.dp, vertical = 20.dp)
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
             } else if (uiState.errorMessage != null && uiState.statusList.isEmpty()) {
                 AppErrorScreen(
                     errorMessage = uiState.errorMessage ?: "Failed To Load Status",
@@ -503,15 +508,11 @@ fun VehicleStatusScreen(
                 contentWindowInsets = { BottomSheetDefaults.standardWindowInsets }
             ) {
                 if (uiState.isStatusDetailLoading || selectedStatus == null) {
-                    Box(
+                    VehicleStatusDetailShimmer(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(260.dp)
-                            .padding(horizontal = 24.dp, vertical = 20.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AppLoader(message = "Loading status details...")
-                    }
+                            .padding(horizontal = 24.dp, vertical = 20.dp)
+                    )
                 } else {
                     val detailVehicleSubtitle = remember(selectedStatus, uiState.userVehicles, uiState.selectedVehicleFilter) {
                         getVehicleSubtitle(selectedStatus, uiState.userVehicles, uiState.selectedVehicleFilter)
@@ -839,34 +840,13 @@ fun VehicleStatusScreen(
                                     }
 
                                     if (selectedStatus.status != 1) {
-                                        Button(
-                                            onClick = { viewModel.markSelectedStatusAsCompleted() },
+                                        AppPrimaryButton(
+                                            title = "Mark as Completed",
                                             enabled = !uiState.isUpdatingStatus,
-                                            modifier = Modifier
-                                                .weight(1.35f)
-                                                .height(48.dp),
-                                            shape = RoundedCornerShape(30.dp),
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFF682BF7),
-                                                contentColor = Color.White
-                                            )
-                                        ) {
-                                            if (uiState.isUpdatingStatus) {
-                                                CircularProgressIndicator(
-                                                    modifier = Modifier.size(18.dp),
-                                                    color = Color.White,
-                                                    strokeWidth = 2.dp
-                                                )
-                                            } else {
-                                                Text(
-                                                    text = "Mark as Completed",
-                                                    fontSize = 14.sp,
-                                                    lineHeight = 20.sp,
-                                                    letterSpacing = 0.28.sp,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-                                            }
-                                        }
+                                            isLoading = uiState.isUpdatingStatus,
+                                            modifier = Modifier.weight(1.35f),
+                                            onClick = { viewModel.markSelectedStatusAsCompleted() }
+                                        )
                                     }
                                 }
                             }
@@ -1645,6 +1625,154 @@ private fun StatusDetailSummaryRow(
             fontWeight = FontWeight.Medium,
             color = Color(0xFF1A232C),
             modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun VehicleStatusTimelineShimmer(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        // Month header placeholder
+        Box(
+            modifier = Modifier
+                .size(width = 96.dp, height = 18.dp)
+                .shimmerEffect(RoundedCornerShape(6.dp))
+        )
+
+        repeat(4) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
+            ) {
+                // Date / timeline node placeholder
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 40.dp, height = 14.dp)
+                            .shimmerEffect(RoundedCornerShape(4.dp))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .shimmerEffect(RoundedCornerShape(6.dp))
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                // Status card placeholder
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(76.dp)
+                        .shimmerEffect(RoundedCornerShape(12.dp))
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun VehicleStatusDetailShimmer(modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        // Title
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.65f)
+                .height(20.dp)
+                .shimmerEffect(RoundedCornerShape(6.dp))
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Vehicle subtitle & date row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 120.dp, height = 14.dp)
+                    .shimmerEffect(RoundedCornerShape(5.dp))
+            )
+            Box(
+                modifier = Modifier
+                    .size(width = 80.dp, height = 14.dp)
+                    .shimmerEffect(RoundedCornerShape(5.dp))
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Summary card matching #F1F4FA surface and #D0DAED border
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFF1F4FA), RoundedCornerShape(8.dp))
+                .border(1.dp, Color(0xFFD0DAED), RoundedCornerShape(8.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            repeat(4) { index ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 92.dp, height = 14.dp)
+                            .shimmerEffect(RoundedCornerShape(5.dp))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (index % 2 == 0) 0.45f else 0.35f)
+                            .height(14.dp)
+                            .shimmerEffect(RoundedCornerShape(5.dp))
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Description / notes lines
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.45f)
+                .height(16.dp)
+                .shimmerEffect(RoundedCornerShape(5.dp))
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(14.dp)
+                .shimmerEffect(RoundedCornerShape(5.dp))
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.75f)
+                .height(14.dp)
+                .shimmerEffect(RoundedCornerShape(5.dp))
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Bottom action button placeholder
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .shimmerEffect(RoundedCornerShape(30.dp))
         )
     }
 }
