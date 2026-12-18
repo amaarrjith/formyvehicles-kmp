@@ -52,6 +52,8 @@ val appModule = module {
     factory<GenericRepository> { GenericRepositoryImpl(get()) }
     factory<EmergencyApiService> { EmergencyApiServiceImpl(get(), get(named("externalImages"))) }
     factory<EmergencyRepository> { EmergencyRepositoryImpl(get()) }
+    factory<org.example.project.data.remote.api.OthersApiService> { org.example.project.data.remote.api.OthersApiServiceImpl(get()) }
+    factory<org.example.project.domain.repository.OthersRepository> { org.example.project.data.repository.OthersRepositoryImpl(get()) }
     single { CountryApi() }
     single { CountryRepository(get()) }
     single { PhoneNumberValidator() }
@@ -61,7 +63,7 @@ val appModule = module {
     factory { OtpVerificationViewModel(get(), get()) }
     factory { HomeViewModel(get(), get(), get()) }
     factory { VehicleStatusViewModel(get(), get()) }
-    factory { OthersViewModel(get()) }
+    factory { OthersViewModel(get(), get()) }
     factory { PrivacyPolicyViewModel(get()) }
     factory { EmergencyAssistanceViewModel(get(), get(), get(), get()) }
 }

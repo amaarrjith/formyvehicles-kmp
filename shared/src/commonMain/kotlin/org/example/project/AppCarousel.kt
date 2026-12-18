@@ -24,7 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import formyvehiclesai.shared.generated.resources.Res
+import formyvehiclesai.shared.generated.resources.banner_placeholder
 import kotlinx.coroutines.delay
+import org.example.project.network.buildFullImageUrl
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -42,7 +46,7 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 fun AppCarousel(
-    images: List<DrawableResource>,
+    images: List<String>,
     modifier: Modifier = Modifier,
     height: Dp = 180.dp,
     autoScrollDurationMs: Long = 3000L,
@@ -76,17 +80,13 @@ fun AppCarousel(
             state = pagerState,
             modifier = Modifier.fillMaxSize()
         ) { page ->
-            Image(
-                painter = painterResource(images[page]),
+            AsyncImage(
+                model = buildFullImageUrl(imageUrl = images[page]) ,
                 contentDescription = "Carousel Image $page",
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (onImageClick != null) {
-                            Modifier.clickable { onImageClick(page) }
-                        } else Modifier
-                    )
+                placeholder = painterResource(Res.drawable.banner_placeholder),
+                error = painterResource(Res.drawable.banner_placeholder),
+                modifier = Modifier.fillMaxSize()
             )
         }
 

@@ -38,6 +38,8 @@ import org.example.project.data.model.VehiclePhoto
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.painterResource
 import coil3.compose.AsyncImage
+import formyvehiclesai.shared.generated.resources.bike_placeholder
+import formyvehiclesai.shared.generated.resources.car_placeholder
 
 internal fun UserVehicle.isBike() = vehicleType.name.let { type ->
     type.contains("Bike", ignoreCase = true) ||
@@ -53,9 +55,9 @@ internal fun VehicleThumbnail(
 ) {
     val placeholder = painterResource(
         if (useBikePlaceholder)
-            Res.drawable.img_bike_glamour
+            Res.drawable.bike_placeholder
         else
-            Res.drawable.img_car_swift
+            Res.drawable.car_placeholder
     )
 
     AsyncImage(

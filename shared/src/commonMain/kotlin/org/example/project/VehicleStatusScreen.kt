@@ -811,34 +811,6 @@ fun VehicleStatusScreen(
                                     },
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    OutlinedButton(
-                                        onClick = { viewModel.setSelectedStatusDetail(null) },
-                                        enabled = !uiState.isUpdatingStatus,
-                                        modifier = if (selectedStatus.status != 1) {
-                                            Modifier
-                                                .weight(1f)
-                                                .height(48.dp)
-                                        } else {
-                                            Modifier
-                                                .width(138.dp)
-                                                .height(48.dp)
-                                        },
-                                        shape = RoundedCornerShape(30.dp),
-                                        border = BorderStroke(1.dp, Color(0xFF607181)),
-                                        colors = ButtonDefaults.outlinedButtonColors(
-                                            containerColor = Color(0xFFFEFEFE),
-                                            contentColor = Color(0xFF1A232C)
-                                        )
-                                    ) {
-                                        Text(
-                                            text = "Close",
-                                            fontSize = 16.sp,
-                                            lineHeight = 24.sp,
-                                            letterSpacing = 0.32.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-
                                     if (selectedStatus.status != 1) {
                                         AppPrimaryButton(
                                             title = "Mark as Completed",
@@ -866,8 +838,9 @@ fun VehicleStatusScreen(
         // "Add New Info" Modal Bottom Sheet
         if (uiState.isAddStatusSheetOpen) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-            ModalBottomSheet(
+            AppBottomSheet(
                 onDismissRequest = { viewModel.setAddStatusSheetOpen(false) },
+                isLoading = uiState.isLoading,
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(top = 48.dp),
@@ -1044,6 +1017,7 @@ fun VehicleStatusScreen(
 
                     SheetFooterBar(
                         actionLabel = "Create",
+                        isLoading = uiState.isLoading,
                         onBack = { viewModel.setAddStatusSheetOpen(false) },
                         onAction = { viewModel.submitStatus() }
                     )

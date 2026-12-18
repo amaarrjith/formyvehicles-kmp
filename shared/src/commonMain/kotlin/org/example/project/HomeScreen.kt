@@ -83,22 +83,16 @@ fun HomeScreen(
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             val focusManager = LocalFocusManager.current
 
-            ModalBottomSheet(
+            AppBottomSheet(
                 onDismissRequest = {
-                    if (!uiState.isVehicleSubmitLoading) {
-                        focusManager.clearFocus()
-                        viewModel.setSheetOpen(false)
-                    }
+                    focusManager.clearFocus()
+                    viewModel.setSheetOpen(false)
                 },
+                isLoading = uiState.isVehicleSubmitLoading,
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(top = 48.dp),
                 sheetState = sheetState,
-                sheetGesturesEnabled = !uiState.isVehicleSubmitLoading,
-                properties = ModalBottomSheetProperties(
-                    shouldDismissOnBackPress = !uiState.isVehicleSubmitLoading,
-                    shouldDismissOnClickOutside = !uiState.isVehicleSubmitLoading
-                ),
                 dragHandle = { FigmaDragHandle() },
                 shape = RoundedCornerShape(
                     topStart = 14.dp,

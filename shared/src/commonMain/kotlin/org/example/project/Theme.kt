@@ -75,16 +75,34 @@ fun getPoppinsFontFamily(): FontFamily {
     }
 }
 
-@Composable
-fun getInterFontFamily(): FontFamily {
-    val regular = Font(Res.font.inter_regular, weight = FontWeight.Normal, style = FontStyle.Normal)
-    val medium = Font(Res.font.inter_medium, weight = FontWeight.Medium, style = FontStyle.Normal)
-    val semibold = Font(Res.font.inter_semibold, weight = FontWeight.SemiBold, style = FontStyle.Normal)
-    val bold = Font(Res.font.inter_bold, weight = FontWeight.Bold, style = FontStyle.Normal)
-    return remember(regular, medium, semibold, bold) {
-        FontFamily(regular, medium, semibold, bold)
-    }
+enum class AppFontFamily {
+    PLUS_JAKARTA_SANS,
+    INTER,
+    INTER_TIGHT,
+    POPPINS
 }
+
+// Change this single line to switch the app-wide font family.
+var activeAppFont: AppFontFamily = AppFontFamily.PLUS_JAKARTA_SANS
+
+@Composable
+fun getAppFontFamily(): FontFamily = when (activeAppFont) {
+    AppFontFamily.PLUS_JAKARTA_SANS -> getPlusJakartaSansFontFamily()
+    AppFontFamily.INTER -> {
+        val regular = Font(Res.font.inter_regular, weight = FontWeight.Normal, style = FontStyle.Normal)
+        val medium = Font(Res.font.inter_medium, weight = FontWeight.Medium, style = FontStyle.Normal)
+        val semibold = Font(Res.font.inter_semibold, weight = FontWeight.SemiBold, style = FontStyle.Normal)
+        val bold = Font(Res.font.inter_bold, weight = FontWeight.Bold, style = FontStyle.Normal)
+        remember(regular, medium, semibold, bold) {
+            FontFamily(regular, medium, semibold, bold)
+        }
+    }
+    AppFontFamily.INTER_TIGHT -> getInterTightFontFamily()
+    AppFontFamily.POPPINS -> getPoppinsFontFamily()
+}
+
+@Composable
+fun getInterFontFamily(): FontFamily = getAppFontFamily()
 
 @Composable
 fun getInterTightFontFamily(): FontFamily {
@@ -101,7 +119,7 @@ fun getInterTightFontFamily(): FontFamily {
 fun AppTheme(
     content: @Composable () -> Unit
 ) {
-    val interTightFontFamily = getInterTightFontFamily()
+    val interTightFontFamily = getAppFontFamily()
     val typography = remember(interTightFontFamily) {
         Typography(
             displayLarge = TextStyle(fontFamily = interTightFontFamily, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp),

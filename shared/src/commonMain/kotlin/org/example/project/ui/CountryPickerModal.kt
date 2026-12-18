@@ -56,7 +56,7 @@ fun CountryPickerModal(
 ) {
     if (!isOpen) return
 
-    ModalBottomSheet(
+    org.example.project.AppBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier
             .statusBarsPadding()

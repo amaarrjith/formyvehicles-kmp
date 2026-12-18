@@ -24,4 +24,7 @@ object ApiEndpoints {
     const val EMERGENCY_CONVERSATION = "emergency/conversation"
     const val EMERGENCY_MESSAGES = "$EMERGENCY_CONVERSATION/messages"
     const val EMERGENCY_QUICK_PROMPTS = "emergency/quick-prompts"
+    const val OTHERS_BANNERS = "others/banners"
+    const val OTHERS_EMERGENCY_SERVICES = "others/emergency-services"
+    const val OTHERS_SERVICES = "others/services"
 }

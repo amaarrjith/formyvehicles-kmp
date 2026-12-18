@@ -21,6 +21,27 @@ fun AppNavigation() {
     val navController = rememberNavController()
     var logoutToast by remember { mutableStateOf<LogoutEvent?>(null) }
     var isToastVisible by remember { mutableStateOf(false) }
+    var showSosDialog by remember { mutableStateOf(false) }
+    val shakeEnabled = getPersistedString("shake_for_sos_enabled") == "true"
+    val dialNumber = rememberDialer()
+
+    RememberShakeDetector(
+        enabled = shakeEnabled && !showSosDialog,
+        onShake = { showSosDialog = true }
+    )
+
+    if (showSosDialog) {
+        val trustedContact = getPersistedString("sos_emergency_contact").orEmpty()
+        SosCountdownDialog(
+            trustedContact = trustedContact,
+            onCancel = { showSosDialog = false },
+            onTriggerSos = { contact ->
+                showSosDialog = false
+                val target = contact.ifBlank { "112" }
+                dialNumber(target)
+            }
+        )
+    }
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         AppManager.logoutEvents.collect { event ->

@@ -1,10 +1,8 @@
 package org.example.project.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.collectAsState
+import org.example.project.shimmerEffect
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,16 +29,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import formyvehiclesai.shared.generated.resources.Res
-import formyvehiclesai.shared.generated.resources.banner1
-import formyvehiclesai.shared.generated.resources.banner2
-import formyvehiclesai.shared.generated.resources.eme_accident
-import formyvehiclesai.shared.generated.resources.eme_break
-import formyvehiclesai.shared.generated.resources.eme_elec
-import formyvehiclesai.shared.generated.resources.eme_mech
-import formyvehiclesai.shared.generated.resources.eme_medical
-import formyvehiclesai.shared.generated.resources.eme_tyre
+import formyvehiclesai.shared.generated.resources.banner_placeholder
 import formyvehiclesai.shared.generated.resources.hc_1
 import formyvehiclesai.shared.generated.resources.hc_2
 import formyvehiclesai.shared.generated.resources.hc_3
@@ -65,15 +56,14 @@ import formyvehiclesai.shared.generated.resources.us_1
 import formyvehiclesai.shared.generated.resources.us_2
 import formyvehiclesai.shared.generated.resources.us_3
 import formyvehiclesai.shared.generated.resources.us_4
-import io.ktor.http.ContentType
 import org.example.project.AppCarousel
 import org.example.project.AppSearchField
 import org.example.project.BaseToastHost
+import org.example.project.network.buildFullImageUrl
 import org.example.project.viewmodel.OthersViewModel
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.getKoin
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun OthersScreen(
     onLogoutClick: () -> Unit,
@@ -83,9 +73,18 @@ fun OthersScreen(
     onNotificationClick: () -> Unit = {},
     viewModel: OthersViewModel = org.koin.compose.koinInject()
 ) {
-    val address = viewModel.userAddress
-    val isLoading = viewModel.isLoading
+    val uiState by viewModel.uiState.collectAsState()
+    val address = uiState.userAddress
+    val isLoading = uiState.isLocationLoading
     var searchText by remember { mutableStateOf("") }
+    var hasSearched by remember { mutableStateOf(false) }
+
+    androidx.compose.runtime.LaunchedEffect(searchText) {
+        if (!hasSearched && searchText.isEmpty()) return@LaunchedEffect
+        hasSearched = true
+        kotlinx.coroutines.delay(400)
+        viewModel.loadServices(search = searchText.trim().takeIf { it.isNotEmpty() })
+    }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -252,18 +251,40 @@ fun OthersScreen(
                 }
             }
 
-            Column(
+            androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                isRefreshing = uiState.isContentLoading,
+                onRefresh = { viewModel.loadOthersContent() },
                 modifier = Modifier
                     .weight(1f)
+                    .fillMaxWidth()
+            ) {
+            if (uiState.contentError != null && !uiState.isContentLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    org.example.project.AppErrorScreen(
+                        errorMessage = uiState.contentError.orEmpty(),
+                        action = {
+                            viewModel.loadOthersContent(search = searchText.trim().takeIf { it.isNotEmpty() })
+                        }
+                    )
+                }
+            } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 14.dp)
             ) {
-            val bannerImages = listOf(
-                Res.drawable.banner2,
-                Res.drawable.banner2
-            )
+            if (uiState.isContentLoading) {
+                OthersScreenShimmer()
+            } else {
+                if (searchText.isBlank()) {
+                val bannerUrls: List<String> =
+                    uiState.bannersData?.topBanners?.map { it.url }.orEmpty()
             AppCarousel(
-                images = bannerImages,
+                images = bannerUrls,
                 height = 160.dp,
                 autoScrollDurationMs = 3000L,
                 enableAutoScroll = true,
@@ -272,51 +293,53 @@ fun OthersScreen(
                 }
             )
             Spacer(modifier = Modifier.height(25.dp))
-            Row(
-                modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Emergency Services",
-                    fontSize = 16.sp,
-                    letterSpacing = 0.32.sp,
-                    color = Color(0xFF1A232C),
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier.weight(1f))
-                Text(
-                    "View All >",
-                    fontSize = 12.sp,
-                    letterSpacing = 0.36.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF682BF7)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            val emergencyItems = remember { defaultEmergencyItems() }
-
-            val chunkedEmergency = remember { emergencyItems.chunked(3) }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                chunkedEmergency.forEach { rowItems ->
+            val emergencyItems = uiState.emergencyServicesData?.items?.map { EmergencyItem(id = it.id, title = it.title, image = it.iconUrl) }
+            val chunkedEmergency = remember(emergencyItems) { emergencyItems?.chunked(3) }
+            if (emergencyItems?.isNotEmpty() == true) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        rowItems.forEach { item ->
-                            Box(modifier = Modifier.weight(1f)) {
-                                EmergencyCard(
-                                    item = item,
-                                    onClick = { }
-                                )
+                        Text(
+                            "Emergency Services",
+                            fontSize = 16.sp,
+                            letterSpacing = 0.32.sp,
+                            color = Color(0xFF1A232C),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier.weight(1f))
+                        val emergencyTotal = uiState.emergencyServicesData?.totalCount ?: emergencyItems.size
+                        Text(
+                            if (emergencyTotal > 0) "View All ($emergencyTotal) >" else "View All >",
+                            fontSize = 12.sp,
+                            letterSpacing = 0.36.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF682BF7)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    chunkedEmergency?.forEach { rowItems ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            rowItems.forEach { item ->
+                                Box(modifier = Modifier.weight(1f)) {
+                                    EmergencyCard(
+                                        item = item,
+                                        onClick = { }
+                                    )
+                                }
                             }
-                        }
-                        repeat(3 - rowItems.size) {
-                            Spacer(modifier = Modifier.weight(1f))
+                            repeat(3 - rowItems.size) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
@@ -324,73 +347,41 @@ fun OthersScreen(
             Spacer(
                 Modifier.height(20.dp)
             )
-            Image(
-                modifier = Modifier.fillMaxWidth(),
-                painter = painterResource(Res.drawable.banner1),
-                contentDescription = null
+            AsyncImage(
+                model = buildFullImageUrl(uiState.bannersData?.promoBanner?.url),
+                contentDescription = "Carousel Image",
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(Res.drawable.banner_placeholder),
+                error = painterResource(Res.drawable.banner_placeholder),
+                modifier = Modifier.fillMaxSize()
             )
             Spacer(
                 Modifier.height(20.dp)
             )
-            val vehicleCareItems = listOf(
-                HorizontalCardItem("Washing Service", Res.drawable.hc_1),
-                HorizontalCardItem("Detailing / Polishing", Res.drawable.hc_2),
-                HorizontalCardItem("Ceramic Coating", Res.drawable.hc_3),
-                HorizontalCardItem("Body Painting Works", Res.drawable.hc_4),
-                HorizontalCardItem("Interior Cleaning", Res.drawable.hc_5)
-            )
-            HorizontalCardView(
-                title = "Vehicle Care Services",
-                viewAllCount = 10,
-                images = vehicleCareItems
-            )
-            Spacer(Modifier.height(20.dp))
-
-            val repairItems = listOf(
-                HorizontalCardItem("Engine Service", Res.drawable.rm_1),
-                HorizontalCardItem("Clutch Service", Res.drawable.rm_2),
-                HorizontalCardItem("Electrical Service", Res.drawable.rm_3),
-                HorizontalCardItem("AC Repair Service", Res.drawable.rm_4),
-                HorizontalCardItem("Oil & Lubrication", Res.drawable.rm_5),
-                HorizontalCardItem("Towing Service", Res.drawable.rm_6),
-                HorizontalCardItem("Bike Service", Res.drawable.rm_7)
-            )
-            HorizontalCardView(
-                title = "Repair & Maintenance",
-                viewAllCount = 12,
-                images = repairItems
-            )
-            Spacer(Modifier.height(20.dp))
-
-            val utilityItems = listOf(
-                HorizontalCardItem("PUC Inspection", Res.drawable.us_1),
-                HorizontalCardItem("LMV Spare Parts", Res.drawable.us_2),
-                HorizontalCardItem("Insurance Services", Res.drawable.us_3),
-                HorizontalCardItem("FASTag Services", Res.drawable.us_4)
-            )
-            HorizontalCardView(
-                title = "Utility Services",
-                viewAllCount = 9,
-                images = utilityItems
-            )
-            Spacer(Modifier.height(20.dp))
-
-            val othersItems = listOf(
-                HorizontalCardItem("Pay Parking Area", Res.drawable.oth_1),
-                HorizontalCardItem("Tour & Travels Services", Res.drawable.oth_2),
-                HorizontalCardItem("Restaurants Near Me", Res.drawable.oth_3),
-                HorizontalCardItem("Pharmacies Near Me", Res.drawable.oth_4)
-            )
-            HorizontalCardView(
-                title = "Others",
-                viewAllCount = 9,
-                images = othersItems
-            )
+                }
+            uiState.servicesData?.sections.orEmpty().forEach { section ->
+                if (section.items.isNotEmpty()) {
+                    HorizontalCardView(
+                        title = section.title,
+                        viewAllCount = if (section.totalCount > 0) section.totalCount else section.items.size,
+                        images = section.items.map { item ->
+                            HorizontalCardItem(
+                                title = item.title,
+                                image = buildFullImageUrl(item.imageUrl).orEmpty()
+                            )
+                        }
+                    )
+                    Spacer(Modifier.height(20.dp))
+                }
+            }
+            }
+            }
+            }
+            }
         }
     }
 
     BaseToastHost(viewModel = viewModel)
-}
 }
 
 @Composable
@@ -424,7 +415,7 @@ private fun AddressChip(
 
 data class HorizontalCardItem(
     val title: String,
-    val image: DrawableResource
+    val image: String
 )
 
 @Composable
@@ -446,7 +437,7 @@ fun HorizontalCardView(
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.weight(1f))
-            val viewAllText = if (viewAllCount != null) "View All ($viewAllCount) >" else "View All >"
+            val viewAllText = if (viewAllCount != null && viewAllCount > 0) "View All ($viewAllCount) >" else "View All >"
             Text(
                 text = viewAllText,
                 fontSize = 12.sp,
@@ -481,10 +472,12 @@ fun HorizontalScrollCard(
             .height(150.dp)
             .clip(RoundedCornerShape(12.dp))
     ) {
-        Image(
-            painter = painterResource(item.image),
+        AsyncImage(
+            model = item.image,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            placeholder = painterResource(Res.drawable.banner_placeholder),
+            error = painterResource(Res.drawable.banner_placeholder),
             modifier = Modifier.fillMaxSize()
         )
         Box(
@@ -514,5 +507,108 @@ fun HorizontalScrollCard(
                     bottom = 10.dp
                 )
         )
+    }
+}
+
+@Composable
+fun OthersScreenShimmer(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        // Top carousel banner placeholder
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(160.dp)
+                .shimmerEffect(RoundedCornerShape(12.dp))
+        )
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        // Emergency Services header placeholder
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 140.dp, height = 18.dp)
+                    .shimmerEffect(RoundedCornerShape(6.dp))
+            )
+            Box(
+                modifier = Modifier
+                    .size(width = 64.dp, height = 14.dp)
+                    .shimmerEffect(RoundedCornerShape(6.dp))
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 3-column Emergency Services grid placeholder (2 rows)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            repeat(2) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    repeat(3) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(88.dp)
+                                .shimmerEffect(RoundedCornerShape(12.dp))
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Promo banner placeholder
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(90.dp)
+                .shimmerEffect(RoundedCornerShape(12.dp))
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Horizontal service sections placeholder
+        repeat(2) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 155.dp, height = 18.dp)
+                        .shimmerEffect(RoundedCornerShape(6.dp))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(width = 76.dp, height = 14.dp)
+                        .shimmerEffect(RoundedCornerShape(6.dp))
+                )
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                repeat(3) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(128.dp)
+                            .shimmerEffect(RoundedCornerShape(12.dp))
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+        }
     }
 }

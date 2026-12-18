@@ -77,6 +77,7 @@ import formyvehiclesai.shared.generated.resources.Res
 import formyvehiclesai.shared.generated.resources.ic_add_purple
 import formyvehiclesai.shared.generated.resources.ic_chevron_down_status
 import formyvehiclesai.shared.generated.resources.ic_chevron_right_figma
+import formyvehiclesai.shared.generated.resources.ic_empty_garage
 import formyvehiclesai.shared.generated.resources.ic_more_vert
 import formyvehiclesai.shared.generated.resources.ic_send_white
 import kotlinx.coroutines.Dispatchers
@@ -229,6 +230,18 @@ fun EmergencyAssistanceScreen(
                         errorMessage = vehiclesError,
                         action = viewModel::loadUserVehicles
                     )
+                    !uiState.isVehiclesLoading && uiState.vehicles.isEmpty() -> EmptyStateView(
+                        icon = {
+                            Image(
+                                painter = painterResource(Res.drawable.ic_empty_garage),
+                                contentDescription = "No Vehicles Added",
+                                modifier = Modifier.size(width = 101.dp, height = 55.dp)
+                            )
+                        },
+                        title = "No Vehicle Added Yet",
+                        description = "Please add at least one vehicle in your garage to use Emergency Assistance.",
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)
+                    )
                     uiState.isConversationLoading -> EmergencyConversationShimmer()
                     historyError != null -> AppErrorScreen(errorMessage = historyError, action = viewModel::loadConversation)
                     else -> LazyColumn(
@@ -355,7 +368,8 @@ fun EmergencyAssistanceScreen(
             // Bottom Composer Bar matching Figma 20:3018
             val isInitialLoading = (uiState.selectedVehicle == null && uiState.isVehiclesLoading) ||
                 uiState.isConversationLoading
-            if (!isInitialLoading) {
+            val hasVehicles = uiState.vehicles.isNotEmpty()
+            if (!isInitialLoading && hasVehicles) {
                 Surface(
                 color = Color.White,
                 shadowElevation = 4.dp,

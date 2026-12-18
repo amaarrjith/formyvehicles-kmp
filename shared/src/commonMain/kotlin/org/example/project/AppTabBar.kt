@@ -370,6 +370,76 @@ fun SettingsScreen(
             }
         }
 
+        Spacer(modifier = Modifier.height(14.dp))
+
+        var shakeForSosEnabled by remember {
+            mutableStateOf(getPersistedString("shake_for_sos_enabled") == "true")
+        }
+        val requestCallPermission = rememberCallPermissionRequester()
+        val setBackgroundShakeSos = rememberBackgroundShakeSosController()
+        var trustedContact by remember {
+            mutableStateOf(getPersistedString("sos_emergency_contact").orEmpty())
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Shake for SOS",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF1E293B)
+                        )
+                        Text(
+                            text = "25s countdown before calling trusted contact",
+                            fontSize = 12.sp,
+                            color = Color(0xFF64748B)
+                        )
+                    }
+                    androidx.compose.material3.Switch(
+                        checked = shakeForSosEnabled,
+                        onCheckedChange = { enabled ->
+                            shakeForSosEnabled = enabled
+                            setPersistedString("shake_for_sos_enabled", enabled.toString())
+                            if (enabled) {
+                                requestCallPermission()
+                            }
+                            setBackgroundShakeSos(enabled)
+                        }
+                    )
+                }
+
+                if (shakeForSosEnabled) {
+                    AppTextField(
+                        value = trustedContact,
+                        onValueChange = {
+                            trustedContact = it
+                            setPersistedString("sos_emergency_contact", it.trim())
+                        },
+                        title = "Trusted Emergency Contact",
+                        isMandatory = false,
+                        isSecure = false,
+                        placeholder = "Phone number (e.g. +919876543210)"
+                    )
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(

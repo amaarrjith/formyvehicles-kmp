@@ -132,6 +132,7 @@ internal fun SheetFooterBar(
     actionLabel: String,
     onBack: () -> Unit,
     actionEnabled: Boolean = true,
+    isLoading: Boolean = false,
     onAction: () -> Unit
 ) {
     Surface(
@@ -176,7 +177,8 @@ internal fun SheetFooterBar(
 
                 AppPrimaryButton(
                     title = actionLabel,
-                    enabled = actionEnabled,
+                    enabled = actionEnabled && !isLoading,
+                    isLoading = isLoading,
                     modifier = Modifier.width(166.dp),
                     onClick = onAction
                 )
